@@ -78,7 +78,7 @@ jobs:
             throw "Packaging script not found: $scriptPath"
           }
           & $scriptPath @options
-          if (-not $?) { throw 'v2rayN installer packaging failed.' }
+          if (-not $?) { throw 'easyE installer packaging failed.' }
 
       - name: Verify ${{ matrix.arch }} EXE installers
         shell: pwsh
@@ -87,9 +87,9 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $expected = foreach ($flavor in @('', '-desktop')) {
-            "v2rayN-windows-$($env:ARCH_SUFFIX)${flavor}.exe"
+            "easyE-windows-$($env:ARCH_SUFFIX)${flavor}.exe"
           }
-          $all = @(Get-ChildItem -LiteralPath dist -File -Filter 'v2rayN-windows-*.exe')
+          $all = @(Get-ChildItem -LiteralPath dist -File -Filter 'easyE-windows-*.exe')
           if ($all.Count -ne 2) {
             throw "Expected 2 installers, found $($all.Count)."
           }
@@ -108,7 +108,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: release-windows-installers-${{ matrix.arch }}
-          path: dist/v2rayN-windows-*.exe
+          path: dist/easyE-windows-*.exe
           if-no-files-found: error
           compression-level: 0
 
@@ -125,6 +125,6 @@ jobs:
     with:
       release_tag: ${{ inputs.release_tag }}
       artifact_name: release-windows-installers-${{ matrix.arch }}
-      file_pattern: "v2rayN-windows-${{ matrix.arch == 'x64' && '64' || 'arm64' }}${{ matrix.flavor == 'desktop' && '-desktop' || '' }}.exe"
+      file_pattern: "easyE-windows-${{ matrix.arch == 'x64' && '64' || 'arm64' }}${{ matrix.flavor == 'desktop' && '-desktop' || '' }}.exe"
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}

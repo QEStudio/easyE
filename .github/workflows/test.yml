@@ -5,22 +5,22 @@ on:
     branches:
       - master
     paths:
-      - 'v2rayN/ServiceLib/**'
-      - 'v2rayN/ServiceLib.UdpTest/**'
-      - 'v2rayN/ServiceLib.Tests/**'
-      - 'v2rayN/Directory.Build.*'
-      - 'v2rayN/Directory.Packages.props'
+      - 'easyE/ServiceLib/**'
+      - 'easyE/ServiceLib.UdpTest/**'
+      - 'easyE/ServiceLib.Tests/**'
+      - 'easyE/Directory.Build.*'
+      - 'easyE/Directory.Packages.props'
       - 'global.json'
       - '.github/workflows/test.yml'
   pull_request:
     branches:
       - master
     paths:
-      - 'v2rayN/ServiceLib/**'
-      - 'v2rayN/ServiceLib.UdpTest/**'
-      - 'v2rayN/ServiceLib.Tests/**'
-      - 'v2rayN/Directory.Build.*'
-      - 'v2rayN/Directory.Packages.props'
+      - 'easyE/ServiceLib/**'
+      - 'easyE/ServiceLib.UdpTest/**'
+      - 'easyE/ServiceLib.Tests/**'
+      - 'easyE/Directory.Build.*'
+      - 'easyE/Directory.Packages.props'
       - 'global.json'
       - '.github/workflows/test.yml'
 
@@ -47,15 +47,15 @@ jobs:
     - name: Build Code
       run: |
         for project in \
-          ./v2rayN/ServiceLib/ServiceLib.csproj \
-          ./v2rayN/ServiceLib.Tests/ServiceLib.Tests.csproj \
-          ./v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj \
-          ./v2rayN/v2rayN.WebAPI/v2rayN.WebAPI.csproj; do
+          ./easyE/ServiceLib/ServiceLib.csproj \
+          ./easyE/ServiceLib.Tests/ServiceLib.Tests.csproj \
+          ./easyE/easyE.Desktop/easyE.Desktop.csproj \
+          ./easyE/easyE.WebAPI/easyE.WebAPI.csproj; do
           dotnet build "$project" -c Release
         done
 
     - name: Test Code
-      run: dotnet test --project ./v2rayN/ServiceLib.Tests -c Release --no-build --results-directory ./TestResults -- --report-trx
+      run: dotnet test --project ./easyE/ServiceLib.Tests -c Release --no-build --results-directory ./TestResults -- --report-trx
 
     - name: Publish test summary
       if: always()

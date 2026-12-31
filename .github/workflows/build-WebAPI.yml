@@ -1,4 +1,4 @@
-name: build v2rayN.WebAPI
+name: build easyE.WebAPI
 
 on:
   workflow_call:
@@ -71,7 +71,7 @@ jobs:
         with:
           dotnet-version: '10.x'
       - name: Verify API build, backend and ServiceLib tests, native startup and package boundaries
-        run: bash v2rayN/v2rayN.WebAPI/Scripts/verify.sh "$RUNNER_TEMP/v2rayN.WebAPI-verify"
+        run: bash easyE/easyE.WebAPI/Scripts/verify.sh "$RUNNER_TEMP/easyE.WebAPI-verify"
 
   windows:
     name: Windows WebAPI build and runtime smoke
@@ -94,15 +94,15 @@ jobs:
           python-version: '3.x'
       - name: Restore WebAPI
         shell: pwsh
-        run: dotnet restore v2rayN/v2rayN.WebAPI/v2rayN.WebAPI.csproj
+        run: dotnet restore easyE/easyE.WebAPI/easyE.WebAPI.csproj
       - name: Build WebAPI
         shell: pwsh
-        run: dotnet build v2rayN/v2rayN.WebAPI/v2rayN.WebAPI.csproj --configuration Release --no-restore
+        run: dotnet build easyE/easyE.WebAPI/easyE.WebAPI.csproj --configuration Release --no-restore
       - name: Publish win-x64 self-contained single-file WebAPI
         shell: pwsh
         run: |
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64'
-          dotnet publish v2rayN/v2rayN.WebAPI/v2rayN.WebAPI.csproj `
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64'
+          dotnet publish easyE/easyE.WebAPI/easyE.WebAPI.csproj `
             --configuration Release `
             --runtime win-x64 `
             --self-contained true `
@@ -114,19 +114,19 @@ jobs:
             -p:WebRepository=$env:WEB_REPOSITORY `
             --output $publishDirectory
           $identity = [ordered]@{
-            product = 'v2rayN.WebAPI'
+            product = 'easyE.WebAPI'
             version = $env:WEB_VERSION
             commit = $env:WEB_COMMIT
             buildDate = $env:WEB_BUILD_DATE
             rid = 'win-x64'
           }
           $json = $identity | ConvertTo-Json -Compress
-          [IO.File]::WriteAllText((Join-Path $publishDirectory 'v2rayN.WebAPI.build.json'), $json, [Text.UTF8Encoding]::new($false))
+          [IO.File]::WriteAllText((Join-Path $publishDirectory 'easyE.WebAPI.build.json'), $json, [Text.UTF8Encoding]::new($false))
       - name: Verify single-file publish output
         shell: pwsh
         run: |
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64'
-          $executable = Join-Path $publishDirectory 'v2rayN.WebAPI.exe'
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64'
+          $executable = Join-Path $publishDirectory 'easyE.WebAPI.exe'
           if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
             throw "dotnet publish did not produce $executable"
           }
@@ -140,14 +140,14 @@ jobs:
       - name: Smoke-test first startup, health endpoint and graceful shutdown
         shell: pwsh
         run: |
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64'
-          & ./v2rayN/v2rayN.WebAPI/Tests/Integration/Test-Windows.ps1 -Mode startup -PublishDirectory $publishDirectory
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64'
+          & ./easyE/easyE.WebAPI/Tests/Integration/Test-Windows.ps1 -Mode startup -PublishDirectory $publishDirectory
       - name: Publish previous Windows fixture for update regression
         if: inputs.release_tag != ''
         shell: pwsh
         run: |
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64-previous'
-          dotnet publish v2rayN/v2rayN.WebAPI/v2rayN.WebAPI.csproj `
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64-previous'
+          dotnet publish easyE/easyE.WebAPI/easyE.WebAPI.csproj `
             --configuration Release `
             --runtime win-x64 `
             --self-contained true `
@@ -159,22 +159,22 @@ jobs:
             -p:WebRepository=$env:WEB_REPOSITORY `
             --output $publishDirectory
           $identity = [ordered]@{
-            product = 'v2rayN.WebAPI'
+            product = 'easyE.WebAPI'
             version = '0.0.1-regression'
             commit = $env:WEB_COMMIT
             buildDate = $env:WEB_BUILD_DATE
             rid = 'win-x64'
           }
           $json = $identity | ConvertTo-Json -Compress
-          [IO.File]::WriteAllText((Join-Path $publishDirectory 'v2rayN.WebAPI.build.json'), $json, [Text.UTF8Encoding]::new($false))
+          [IO.File]::WriteAllText((Join-Path $publishDirectory 'easyE.WebAPI.build.json'), $json, [Text.UTF8Encoding]::new($false))
       - name: Add the matching Windows Core bundle
         if: inputs.release_tag != ''
         shell: pwsh
         run: |
-          $bundle = Join-Path $env:RUNNER_TEMP 'v2rayN-windows-64.zip'
-          $expanded = Join-Path $env:RUNNER_TEMP 'v2rayN-windows-64-core'
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64'
-          $previousDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64-previous'
+          $bundle = Join-Path $env:RUNNER_TEMP 'easyE-windows-64.zip'
+          $expanded = Join-Path $env:RUNNER_TEMP 'easyE-windows-64-core'
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64'
+          $previousDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64-previous'
           Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/2dust/v2rayN-core-bin/refs/heads/master/v2rayN-windows-64.zip' -OutFile $bundle
           Expand-Archive -LiteralPath $bundle -DestinationPath $expanded -Force
           $sourceBin = Join-Path $expanded 'v2rayN-windows-64\bin'
@@ -204,39 +204,39 @@ jobs:
         if: inputs.release_tag != ''
         shell: pwsh
         run: |
-          & ./v2rayN/v2rayN.WebAPI/Tests/Integration/Test-Windows.ps1 `
+          & ./easyE/easyE.WebAPI/Tests/Integration/Test-Windows.ps1 `
             -Mode restore `
-            -PublishDirectory (Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64')
+            -PublishDirectory (Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64')
       - name: Smoke-test Windows self-update replacement and rollback
         if: inputs.release_tag != ''
         shell: pwsh
         run: |
-          & ./v2rayN/v2rayN.WebAPI/Tests/Integration/Test-Windows.ps1 `
+          & ./easyE/easyE.WebAPI/Tests/Integration/Test-Windows.ps1 `
             -Mode update `
-            -PreviousPublishDirectory (Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64-previous') `
-            -CandidatePublishDirectory (Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64')
+            -PreviousPublishDirectory (Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64-previous') `
+            -CandidatePublishDirectory (Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64')
       - name: Package and smoke-test Windows full-install and app-only ZIPs
         if: inputs.release_tag != ''
         shell: pwsh
         run: |
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64'
-          $dist = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-x64-dist'
-          python v2rayN/v2rayN.WebAPI/Scripts/web-release-assets.py package --rid win-x64 --publish $publishDirectory --dist $dist
-          $fullZip = Join-Path $dist 'v2rayN-windows-64-WebAPI.zip'
-          $appOnlyZip = Join-Path $dist 'v2rayN-windows-64-WebAPI-update.zip'
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64'
+          $dist = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-x64-dist'
+          python easyE/easyE.WebAPI/Scripts/web-release-assets.py package --rid win-x64 --publish $publishDirectory --dist $dist
+          $fullZip = Join-Path $dist 'easyE-windows-64-WebAPI.zip'
+          $appOnlyZip = Join-Path $dist 'easyE-windows-64-WebAPI-update.zip'
           if (-not (Test-Path -LiteralPath $fullZip -PathType Leaf) -or -not (Test-Path -LiteralPath $appOnlyZip -PathType Leaf)) {
             throw 'Windows release ZIPs were not created.'
           }
-          $extracted = Join-Path $env:RUNNER_TEMP 'v2rayN-windows-64-WebAPI-smoke'
+          $extracted = Join-Path $env:RUNNER_TEMP 'easyE-windows-64-WebAPI-smoke'
           Expand-Archive -LiteralPath $fullZip -DestinationPath $extracted -Force
-          & ./v2rayN/v2rayN.WebAPI/Tests/Integration/Test-Windows.ps1 -Mode startup -PublishDirectory $extracted
+          & ./easyE/easyE.WebAPI/Tests/Integration/Test-Windows.ps1 -Mode startup -PublishDirectory $extracted
           "Windows full-install ZIP: $fullZip"
           "Windows app-only update ZIP: $appOnlyZip"
       - uses: actions/upload-artifact@v7
         if: inputs.release_tag != ''
         with:
-          name: v2rayN.WebAPI-win-x64
-          path: ${{ runner.temp }}/v2rayN.WebAPI-win-x64-dist/*.zip
+          name: easyE.WebAPI-win-x64
+          path: ${{ runner.temp }}/easyE.WebAPI-win-x64-dist/*.zip
           if-no-files-found: error
 
   # The self-update replacement smoke stays on win-x64: the updater logic is RID-generic
@@ -263,15 +263,15 @@ jobs:
           python-version: '3.x'
       - name: Restore WebAPI
         shell: pwsh
-        run: dotnet restore v2rayN/v2rayN.WebAPI/v2rayN.WebAPI.csproj
+        run: dotnet restore easyE/easyE.WebAPI/easyE.WebAPI.csproj
       - name: Build WebAPI
         shell: pwsh
-        run: dotnet build v2rayN/v2rayN.WebAPI/v2rayN.WebAPI.csproj --configuration Release --no-restore
+        run: dotnet build easyE/easyE.WebAPI/easyE.WebAPI.csproj --configuration Release --no-restore
       - name: Publish win-arm64 self-contained single-file WebAPI
         shell: pwsh
         run: |
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-arm64'
-          dotnet publish v2rayN/v2rayN.WebAPI/v2rayN.WebAPI.csproj `
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-arm64'
+          dotnet publish easyE/easyE.WebAPI/easyE.WebAPI.csproj `
             --configuration Release `
             --runtime win-arm64 `
             --self-contained true `
@@ -283,26 +283,26 @@ jobs:
             -p:WebRepository=$env:WEB_REPOSITORY `
             --output $publishDirectory
           $identity = [ordered]@{
-            product = 'v2rayN.WebAPI'
+            product = 'easyE.WebAPI'
             version = $env:WEB_VERSION
             commit = $env:WEB_COMMIT
             buildDate = $env:WEB_BUILD_DATE
             rid = 'win-arm64'
           }
           $json = $identity | ConvertTo-Json -Compress
-          [IO.File]::WriteAllText((Join-Path $publishDirectory 'v2rayN.WebAPI.build.json'), $json, [Text.UTF8Encoding]::new($false))
+          [IO.File]::WriteAllText((Join-Path $publishDirectory 'easyE.WebAPI.build.json'), $json, [Text.UTF8Encoding]::new($false))
       - name: Smoke-test first startup, health endpoint and graceful shutdown
         shell: pwsh
         run: |
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-arm64'
-          & ./v2rayN/v2rayN.WebAPI/Tests/Integration/Test-Windows.ps1 -Mode startup -PublishDirectory $publishDirectory
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-arm64'
+          & ./easyE/easyE.WebAPI/Tests/Integration/Test-Windows.ps1 -Mode startup -PublishDirectory $publishDirectory
       - name: Add the matching Windows ARM64 Core bundle
         if: inputs.release_tag != ''
         shell: pwsh
         run: |
-          $bundle = Join-Path $env:RUNNER_TEMP 'v2rayN-windows-arm64.zip'
-          $expanded = Join-Path $env:RUNNER_TEMP 'v2rayN-windows-arm64-core'
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-arm64'
+          $bundle = Join-Path $env:RUNNER_TEMP 'easyE-windows-arm64.zip'
+          $expanded = Join-Path $env:RUNNER_TEMP 'easyE-windows-arm64-core'
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-arm64'
           Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/2dust/v2rayN-core-bin/refs/heads/master/v2rayN-windows-arm64.zip' -OutFile $bundle
           Expand-Archive -LiteralPath $bundle -DestinationPath $expanded -Force
           $sourceBin = Join-Path $expanded 'v2rayN-windows-arm64\bin'
@@ -326,24 +326,24 @@ jobs:
         if: inputs.release_tag != ''
         shell: pwsh
         run: |
-          $publishDirectory = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-arm64'
-          $dist = Join-Path $env:RUNNER_TEMP 'v2rayN.WebAPI-win-arm64-dist'
-          python v2rayN/v2rayN.WebAPI/Scripts/web-release-assets.py package --rid win-arm64 --publish $publishDirectory --dist $dist
-          $fullZip = Join-Path $dist 'v2rayN-windows-arm64-WebAPI.zip'
-          $appOnlyZip = Join-Path $dist 'v2rayN-windows-arm64-WebAPI-update.zip'
+          $publishDirectory = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-arm64'
+          $dist = Join-Path $env:RUNNER_TEMP 'easyE.WebAPI-win-arm64-dist'
+          python easyE/easyE.WebAPI/Scripts/web-release-assets.py package --rid win-arm64 --publish $publishDirectory --dist $dist
+          $fullZip = Join-Path $dist 'easyE-windows-arm64-WebAPI.zip'
+          $appOnlyZip = Join-Path $dist 'easyE-windows-arm64-WebAPI-update.zip'
           if (-not (Test-Path -LiteralPath $fullZip -PathType Leaf) -or -not (Test-Path -LiteralPath $appOnlyZip -PathType Leaf)) {
             throw 'Windows ARM64 release ZIPs were not created.'
           }
-          $extracted = Join-Path $env:RUNNER_TEMP 'v2rayN-windows-arm64-WebAPI-smoke'
+          $extracted = Join-Path $env:RUNNER_TEMP 'easyE-windows-arm64-WebAPI-smoke'
           Expand-Archive -LiteralPath $fullZip -DestinationPath $extracted -Force
-          & ./v2rayN/v2rayN.WebAPI/Tests/Integration/Test-Windows.ps1 -Mode startup -PublishDirectory $extracted
+          & ./easyE/easyE.WebAPI/Tests/Integration/Test-Windows.ps1 -Mode startup -PublishDirectory $extracted
           "Windows ARM64 full-install ZIP: $fullZip"
           "Windows ARM64 app-only update ZIP: $appOnlyZip"
       - uses: actions/upload-artifact@v7
         if: inputs.release_tag != ''
         with:
-          name: v2rayN.WebAPI-win-arm64
-          path: ${{ runner.temp }}/v2rayN.WebAPI-win-arm64-dist/*.zip
+          name: easyE.WebAPI-win-arm64
+          path: ${{ runner.temp }}/easyE.WebAPI-win-arm64-dist/*.zip
           if-no-files-found: error
 
   native:
@@ -362,10 +362,10 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       RID: ${{ matrix.rid }}
-      V2RAYN_WEB_VERSION: ${{ needs.identity.outputs.version }}
-      V2RAYN_WEB_REPOSITORY: ${{ github.repository }}
-      V2RAYN_WEB_COMMIT: ${{ github.sha }}
-      V2RAYN_WEB_BUILD_DATE: ${{ needs.identity.outputs.build_date }}
+      EASYE_WEB_VERSION: ${{ needs.identity.outputs.version }}
+      EASYE_WEB_REPOSITORY: ${{ github.repository }}
+      EASYE_WEB_COMMIT: ${{ github.sha }}
+      EASYE_WEB_BUILD_DATE: ${{ needs.identity.outputs.build_date }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -374,27 +374,27 @@ jobs:
         with:
           dotnet-version: '10.x'
       - name: Publish native API
-        run: bash v2rayN/v2rayN.WebAPI/Scripts/publish-native.sh "$RID"
+        run: bash easyE/easyE.WebAPI/Scripts/publish-native.sh "$RID"
       - name: Verify native executable
-        run: test -x "v2rayN/v2rayN.WebAPI/publish/$RID/v2rayN.WebAPI"
+        run: test -x "easyE/easyE.WebAPI/publish/$RID/easyE.WebAPI"
       - name: Add the matching Linux Core bundle
         if: needs.identity.outputs.release == 'true'
-        run: sh v2rayN/v2rayN.WebAPI/Scripts/fetch-core-bundle.sh "$RID" "v2rayN/v2rayN.WebAPI/publish/$RID/bin"
+        run: sh easyE/easyE.WebAPI/Scripts/fetch-core-bundle.sh "$RID" "easyE/easyE.WebAPI/publish/$RID/bin"
       - name: Package API install and self-update ZIPs
         if: needs.identity.outputs.release == 'true'
-        run: python3 v2rayN/v2rayN.WebAPI/Scripts/web-release-assets.py package --rid "$RID" --publish "v2rayN/v2rayN.WebAPI/publish/$RID" --dist dist
+        run: python3 easyE/easyE.WebAPI/Scripts/web-release-assets.py package --rid "$RID" --publish "easyE/easyE.WebAPI/publish/$RID" --dist dist
       - name: Smoke-test bundled Cores
         if: needs.identity.outputs.release == 'true'
         run: |
           set -euo pipefail
-          publish="v2rayN/v2rayN.WebAPI/publish/$RID"
+          publish="easyE/easyE.WebAPI/publish/$RID"
           "$publish/bin/xray/xray" -version
           "$publish/bin/sing_box/sing-box" version
           "$publish/bin/mihomo/mihomo" -v
       - uses: actions/upload-artifact@v7
         if: needs.identity.outputs.release == 'true'
         with:
-          name: v2rayN.WebAPI-${{ matrix.rid }}
+          name: easyE.WebAPI-${{ matrix.rid }}
           path: dist/*.zip
           if-no-files-found: error
 
@@ -421,9 +421,9 @@ jobs:
           DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: .
-          file: ./v2rayN/v2rayN.WebAPI/Containerfile
+          file: ./easyE/easyE.WebAPI/Containerfile
           platforms: ${{ matrix.platform }}
-          tags: v2rayn-webapi:ci
+          tags: easye-webapi:ci
           build-args: |
             RID=${{ matrix.rid }}
             WEB_VERSION=${{ needs.identity.outputs.version }}
@@ -444,7 +444,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          pattern: v2rayN.WebAPI-*
+          pattern: easyE.WebAPI-*
           path: release-assets
           merge-multiple: true
       - name: Build and verify WebAPI-update.json
@@ -452,19 +452,19 @@ jobs:
           RELEASE_TAG: ${{ needs.identity.outputs.tag }}
         run: |
           set -euo pipefail
-          python3 v2rayN/v2rayN.WebAPI/Scripts/web-update-manifest.py write \
+          python3 easyE/easyE.WebAPI/Scripts/web-update-manifest.py write \
             --version "$RELEASE_TAG" \
             --repository "${{ github.repository }}" \
             --commit "${{ github.sha }}" \
             --build-date "${{ needs.identity.outputs.build_date }}" \
             --dist release-assets \
             --output release-assets/WebAPI-update.json
-          python3 v2rayN/v2rayN.WebAPI/Scripts/web-update-manifest.py verify \
+          python3 easyE/easyE.WebAPI/Scripts/web-update-manifest.py verify \
             --manifest release-assets/WebAPI-update.json \
             --dist release-assets \
             --repository "${{ github.repository }}"
       - name: Smoke-test full API ZIP
-        run: bash v2rayN/v2rayN.WebAPI/Tests/Integration/test-full-zip-runtime.sh release-assets/v2rayN-linux-64-WebAPI.zip
+        run: bash easyE/easyE.WebAPI/Tests/Integration/test-full-zip-runtime.sh release-assets/easyE-linux-64-WebAPI.zip
       - uses: actions/upload-artifact@v7
         with:
           name: WebAPI-release-packages

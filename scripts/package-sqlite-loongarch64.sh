@@ -2,7 +2,7 @@
 # Builds the e_sqlite3 native library for linux-loongarch64.
 #
 # The official "SQLite" NuGet package ships prebuilt natives for every runtime identifier
-# v2rayN publishes except linux-loongarch64, so that one target is built here from the
+# easyE publishes except linux-loongarch64, so that one target is built here from the
 # upstream amalgamation with the same feature set as the shipped binaries.
 #
 # Usage:

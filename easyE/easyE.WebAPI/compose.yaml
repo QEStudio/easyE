@@ -1,0 +1,27 @@
+services:
+  easye-web:
+    build:
+      context: ../..
+      dockerfile: easyE/easyE.WebAPI/Containerfile
+      args:
+        RID: ${EASYE_BUILD_RID:-linux-x64}
+    image: localhost/easye-web:latest
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://0.0.0.0:5080
+      EASYE_WEB_API_KEY: ${EASYE_WEB_API_KEY:?Set EASYE_WEB_API_KEY in your environment}
+      EASYE_WEB_ALLOWED_ORIGINS: ${EASYE_WEB_ALLOWED_ORIGINS:-}
+      EASYE_WEB_AUTOSTART: "true"
+      EASYE_WEB_CORE_START_TIMEOUT_SECONDS: "${EASYE_WEB_CORE_START_TIMEOUT_SECONDS:-3}"
+      EASYE_WEB_PROXY_PORT: ${EASYE_PROXY_PORT:-10808}
+      EASYE_WEB_PROXY_LISTEN_ALL: "true"
+      EASYE_DATA_HOME: /data
+    ports:
+      - "127.0.0.1:${EASYE_WEB_PORT:-5080}:5080/tcp"
+      - "127.0.0.1:${EASYE_PROXY_PORT:-10808}:${EASYE_PROXY_PORT:-10808}/tcp"
+      - "127.0.0.1:${EASYE_PROXY_PORT:-10808}:${EASYE_PROXY_PORT:-10808}/udp"
+    volumes:
+      - easye-data:/data
+
+volumes:
+  easye-data:

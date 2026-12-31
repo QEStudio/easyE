@@ -14,14 +14,14 @@ trap 'rm -rf "$ExtractDir"' EXIT
 mkdir -p "$OutputPath"
 cp -rf "$ExtractDir/v2rayN-${Arch}/"* "$OutputPath"
 
-PackagePath="v2rayN-Package-${Arch}"
-mkdir -p "$PackagePath/v2rayN.app/Contents/Resources"
-cp -rf "$OutputPath" "$PackagePath/v2rayN.app/Contents/MacOS"
-cp -f "$PackagePath/v2rayN.app/Contents/MacOS/v2rayN.icns" "$PackagePath/v2rayN.app/Contents/Resources/AppIcon.icns"
-echo "When this file exists, app will not store configs under this folder" > "$PackagePath/v2rayN.app/Contents/MacOS/NotStoreConfigHere.txt"
-chmod +x "$PackagePath/v2rayN.app/Contents/MacOS/v2rayN"
+PackagePath="easyE-Package-${Arch}"
+mkdir -p "$PackagePath/easyE.app/Contents/Resources"
+cp -rf "$OutputPath" "$PackagePath/easyE.app/Contents/MacOS"
+cp -f "$PackagePath/easyE.app/Contents/MacOS/easyE.icns" "$PackagePath/easyE.app/Contents/Resources/AppIcon.icns"
+echo "When this file exists, app will not store configs under this folder" > "$PackagePath/easyE.app/Contents/MacOS/NotStoreConfigHere.txt"
+chmod +x "$PackagePath/easyE.app/Contents/MacOS/easyE"
 
-cat >"$PackagePath/v2rayN.app/Contents/Info.plist" <<-EOF
+cat >"$PackagePath/easyE.app/Contents/Info.plist" <<-EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -39,17 +39,17 @@ cat >"$PackagePath/v2rayN.app/Contents/Info.plist" <<-EOF
     <string>hu</string>
   </array>
   <key>CFBundleDisplayName</key>
-  <string>v2rayN</string>
+  <string>easyE</string>
   <key>CFBundleExecutable</key>
-  <string>v2rayN</string>
+  <string>easyE</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundleIconName</key>
   <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
-  <string>2dust.v2rayN</string>
+  <string>com.qestudio.easyE</string>
   <key>CFBundleName</key>
-  <string>v2rayN</string>
+  <string>easyE</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -59,7 +59,7 @@ cat >"$PackagePath/v2rayN.app/Contents/Info.plist" <<-EOF
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>v2rayN needs local network access to connect to devices and services on your network, such as a self-hosted subscription server, router, or NAS.</string>
+  <string>easyE needs local network access to connect to devices and services on your network, such as a self-hosted subscription server, router, or NAS.</string>
   <key>LSMinimumSystemVersion</key>
   <string>13.6</string>
 </dict>
@@ -67,11 +67,11 @@ cat >"$PackagePath/v2rayN.app/Contents/Info.plist" <<-EOF
 EOF
 
 create-dmg \
-    --volname "v2rayN Installer" \
+    --volname "easyE Installer" \
     --window-size 700 420 \
     --icon-size 100 \
-    --icon "v2rayN.app" 160 185 \
-    --hide-extension "v2rayN.app" \
+    --icon "easyE.app" 160 185 \
+    --hide-extension "easyE.app" \
     --app-drop-link 500 185 \
-    "v2rayN-${Arch}.dmg" \
-    "$PackagePath/v2rayN.app"
+    "easyE-${Arch}.dmg" \
+    "$PackagePath/easyE.app"

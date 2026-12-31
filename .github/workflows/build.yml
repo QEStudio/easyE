@@ -9,7 +9,7 @@ on:
       project:
         required: false
         type: string
-        default: './v2rayN.Desktop/v2rayN.Desktop.csproj'
+        default: './easyE.Desktop/easyE.Desktop.csproj'
       isAot:
         required: false
         type: boolean
@@ -108,19 +108,19 @@ jobs:
 
     - name: Build AmazTool
       shell: bash
-      working-directory: ./v2rayN
+      working-directory: ./easyE
       run: dotnet publish ./AmazTool/AmazTool.csproj -c Release -r $RID -p:SelfContained=true -p:PublishTrimmed=true $ExtOpt ${{ env.DOTNET_AOT_ARG }} -o ${{ env.OUTPUT }}
 
-    - name: Build v2rayN WPF
+    - name: Build easyE WPF
       shell: bash
-      if: inputs.project == './v2rayN.Windows/v2rayN.Windows.csproj'
-      working-directory: ./v2rayN
+      if: inputs.project == './easyE.Windows/easyE.Windows.csproj'
+      working-directory: ./easyE
       run: dotnet publish $Project -c Release -r $RID -p:SelfContained=true $ExtOpt -o ${{ env.OUTPUT }}
 
-    - name: Build v2rayN Avalonia
+    - name: Build easyE Avalonia
       shell: bash
-      if: inputs.project == './v2rayN.Desktop/v2rayN.Desktop.csproj'
-      working-directory: ./v2rayN
+      if: inputs.project == './easyE.Desktop/easyE.Desktop.csproj'
+      working-directory: ./easyE
       run: dotnet publish $Project -c Release -r $RID -p:SelfContained=true $ExtOpt ${{ env.DOTNET_AOT_ARG }} -o ${{ env.OUTPUT }}
 
     - name: Remove Debug Symbols

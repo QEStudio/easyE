@@ -5,13 +5,13 @@ on:
     branches:
       - master
     paths:
-      - 'v2rayN/v2rayN.WebAPI/**'
+      - 'easyE/easyE.WebAPI/**'
       - '.github/workflows/test-WebAPI.yml'
   pull_request:
     branches:
       - master
     paths:
-      - 'v2rayN/v2rayN.WebAPI/**'
+      - 'easyE/easyE.WebAPI/**'
       - '.github/workflows/test-WebAPI.yml'
 
 permissions:
@@ -31,10 +31,10 @@ jobs:
         dotnet-quality: 'ga'
 
     - name: Build Code
-      run: dotnet build ./v2rayN/v2rayN.WebAPI/Tests/v2rayN.WebAPI.Tests.csproj -c Release
+      run: dotnet build ./easyE/easyE.WebAPI/Tests/easyE.WebAPI.Tests.csproj -c Release
 
     - name: Test Code
-      run: dotnet test --project ./v2rayN/v2rayN.WebAPI/Tests/v2rayN.WebAPI.Tests.csproj -c Release --no-build --results-directory ./TestResults -- --report-trx
+      run: dotnet test --project ./easyE/easyE.WebAPI/Tests/easyE.WebAPI.Tests.csproj -c Release --no-build --results-directory ./TestResults -- --report-trx
 
     - name: Publish test summary
       if: always()

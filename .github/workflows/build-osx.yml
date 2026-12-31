@@ -69,7 +69,7 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         name: ${{ matrix.arch }}
-        path: v2rayN-macos-${{ env.Arch }}
+        path: easyE-macos-${{ env.Arch }}
     
     - name: Setup create-dmg
       run: brew install create-dmg
@@ -78,13 +78,13 @@ jobs:
       run: chmod 755 scripts/package-osx.sh
 
     - name: Package dmg
-      run: ./scripts/package-osx.sh macos-$Arch v2rayN-macos-$Arch ${{ inputs.release_tag }}
+      run: ./scripts/package-osx.sh macos-$Arch easyE-macos-$Arch ${{ inputs.release_tag }}
 
     - name: Upload dmg artifact
       uses: actions/upload-artifact@v7
       with:
         name: release-dmg-${{ matrix.arch }}
-        path: v2rayN*.dmg
+        path: easyE*.dmg
         if-no-files-found: error
 
   release-dmg:

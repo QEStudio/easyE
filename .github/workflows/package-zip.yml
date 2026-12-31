@@ -55,7 +55,7 @@ jobs:
         INPUT_IS_AOT: ${{ inputs.isAot }}
       run: |
         set -euo pipefail
-        package_dir="v2rayN-${Target}-${Arch}"
+        package_dir="easyE-${Target}-${Arch}"
         package_file="${package_dir}.zip"
         build_artifact_name="${{ matrix.arch }}"
         rename_suffix=""

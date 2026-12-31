@@ -1,0 +1,93 @@
+namespace ServiceLib.Handler.Fmt;
+
+/// <summary>
+/// EasyTier share URI (the line unit of DMP easytier subscriptions):
+/// easytier://&lt;network-secret&gt;@&lt;peer-host&gt;:&lt;listen-port&gt;
+///   ?name=&lt;network-name&gt;&amp;address=&lt;virtual-ip/prefix&gt;&amp;hostname=&lt;device-name&gt;#&lt;remark&gt;
+/// The network secret travels in userinfo (like a password), the peer endpoint is
+/// the Hub access address, and query carries the network identity + interface address.
+/// </summary>
+public class EasytierFmt : BaseFmt
+{
+    public static ProfileItem? Resolve(string str, out string msg)
+    {
+        msg = ResUI.ConfigurationFormatIncorrect;
+
+        ProfileItem item = new()
+        {
+            ConfigType = EConfigType.EasyTier
+        };
+
+        var url = Utils.TryUri(str);
+        if (url == null)
+        {
+            return null;
+        }
+
+        item.Address = url.IdnHost;
+        var port = 0;
+        try
+        {
+            port = url.Port;
+        }
+        catch (InvalidOperationException)
+        {
+            port = -1;
+        }
+        item.Port = port is > 0 and <= 65535 ? port : 11010;
+        item.Remarks = url.GetComponents(UriComponents.Fragment, UriFormat.Unescaped);
+        item.Password = Utils.UrlDecode(url.UserInfo);
+
+        var query = Utils.ParseQueryString(url.Query);
+        var ifaceAddress = GetQueryDecoded(query, "address");
+        if (ifaceAddress.IsNullOrEmpty())
+        {
+            ifaceAddress = GetQueryDecoded(query, "ip");
+        }
+
+        item.SetProtocolExtra(item.GetProtocolExtra() with
+        {
+            EtNetworkName = GetQueryDecoded(query, "name"),
+            EtInterfaceAddress = ifaceAddress,
+            EtHostname = GetQueryDecoded(query, "hostname"),
+        });
+
+        if (item.Password.IsNullOrEmpty() || item.Address.IsNullOrEmpty())
+        {
+            return null;
+        }
+
+        msg = string.Empty;
+        return item;
+    }
+
+    public static string? ToUri(ProfileItem? item)
+    {
+        if (item == null)
+        {
+            return null;
+        }
+
+        var remark = string.Empty;
+        if (item.Remarks.IsNotEmpty())
+        {
+            remark = "#" + Utils.UrlEncode(item.Remarks);
+        }
+
+        var protoExtra = item.GetProtocolExtra();
+        var dicQuery = new Dictionary<string, string>();
+        if (!protoExtra.EtNetworkName.IsNullOrEmpty())
+        {
+            dicQuery.Add("name", Utils.UrlEncode(protoExtra.EtNetworkName));
+        }
+        if (!protoExtra.EtInterfaceAddress.IsNullOrEmpty())
+        {
+            dicQuery.Add("address", Utils.UrlEncode(protoExtra.EtInterfaceAddress));
+        }
+        if (!protoExtra.EtHostname.IsNullOrEmpty())
+        {
+            dicQuery.Add("hostname", Utils.UrlEncode(protoExtra.EtHostname));
+        }
+        return ToUri(EConfigType.EasyTier, item.Address, item.Port, item.Password, dicQuery, remark);
+    }
+}

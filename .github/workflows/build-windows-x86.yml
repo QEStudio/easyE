@@ -22,11 +22,11 @@ jobs:
       matrix:
         include:
           - flavor: wpf
-            project: ./v2rayN/v2rayN.Windows/v2rayN.Windows.csproj
-            zip_name: v2rayN-windows-86.zip
+            project: ./easyE/easyE.Windows/easyE.Windows.csproj
+            zip_name: easyE-windows-86.zip
           - flavor: desktop
-            project: ./v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj
-            zip_name: v2rayN-windows-86-desktop.zip
+            project: ./easyE/easyE.Desktop/easyE.Desktop.csproj
+            zip_name: easyE-windows-86-desktop.zip
 
     steps:
       - name: Checkout
@@ -75,7 +75,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
 
-          dotnet publish "./v2rayN/AmazTool/AmazTool.csproj" `
+          dotnet publish "./easyE/AmazTool/AmazTool.csproj" `
             -c Release `
             -r win-x86 `
             -p:SelfContained=true `

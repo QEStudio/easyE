@@ -16,7 +16,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $script:Stage = 'Initialization'
 trap {
-    [Console]::Error.WriteLine("v2rayN packaging failed: $script:Stage")
+    [Console]::Error.WriteLine("easyE packaging failed: $script:Stage")
     [Console]::Error.WriteLine($_.Exception.ToString())
     if ($_.ScriptStackTrace) { [Console]::Error.WriteLine($_.ScriptStackTrace) }
     break
@@ -75,7 +75,7 @@ function Assert-Machine([string]$File, [int]$Expected) {
 }
 
 function Download-File([string]$Url, [string]$Destination) {
-    $headers = @{ 'User-Agent' = 'v2rayN-windows-packager'; 'Accept' = 'application/octet-stream' }
+    $headers = @{ 'User-Agent' = 'easyE-windows-packager'; 'Accept' = 'application/octet-stream' }
     for ($attempt = 1; $attempt -le 3; $attempt++) {
         try {
             Invoke-WebRequest -Uri $Url -Headers $headers -MaximumRedirection 10 -OutFile $Destination -ErrorAction Stop
@@ -94,7 +94,7 @@ function Get-OfficialRelease([string]$Repository, [string]$Ref) {
     if ($Repository -notin @('XTLS/Xray-core', 'SagerNet/sing-box')) {
         throw "Unsupported upstream core repository: $Repository"
     }
-    $headers = @{ 'User-Agent' = 'v2rayN-source-packager'; 'Accept' = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
+    $headers = @{ 'User-Agent' = 'easyE-source-packager'; 'Accept' = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
     if (-not [string]::IsNullOrWhiteSpace($env:GH_TOKEN)) {
         $headers['Authorization'] = "Bearer $env:GH_TOKEN"
     }
@@ -202,8 +202,8 @@ function Build-MsiFileGraph([string]$SourceRoot) {
             }
         }
     }
-    if (@($fileRecords | Where-Object { $_.Rel -ieq 'v2rayN.exe' }).Count -ne 1) {
-        throw 'Publish output does not contain v2rayN.exe at the root'
+    if (@($fileRecords | Where-Object { $_.Rel -ieq 'easyE.exe' }).Count -ne 1) {
+        throw 'Publish output does not contain easyE.exe at the root'
     }
     $dirRefs = [System.Collections.Generic.List[string]]::new()
     foreach ($key in @($directoryNames.Keys | Sort-Object @{ Expression = { $_.Split('\').Count } }, @{ Expression = { $_ } })) {
@@ -217,21 +217,21 @@ function Build-MsiFileGraph([string]$SourceRoot) {
     foreach ($item in $fileRecords) {
         $id = 'C_' + (Hash-Id $item.Rel)
         $dirId = if ($item.Folder) { 'D_' + (Hash-Id $item.Folder) } else { 'INSTALLFOLDER' }
-        $guid = if ($item.Rel.StartsWith('bin\', [System.StringComparison]::OrdinalIgnoreCase)) { Hash-Guid "v2rayN-managed-bin/$($item.Rel)" } else { '*' }
+        $guid = if ($item.Rel.StartsWith('bin\', [System.StringComparison]::OrdinalIgnoreCase)) { Hash-Guid "easyE-managed-bin/$($item.Rel)" } else { '*' }
         $components.Add(('      <Component Id="{0}" Directory="{1}" Guid="{2}"><File Id="F_{3}" Source="{4}" KeyPath="yes" /></Component>' -f $id, $dirId, $guid, (Hash-Id $item.Rel), (Escape-Xml $item.File.FullName)))
     }
     return @{ Directories = ($dirRefs -join "`n"); Components = ($components -join "`n"); Count = $components.Count }
 }
 
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$projectRoot = Join-Path $root 'v2rayN'
+$projectRoot = Join-Path $root 'easyE'
 $propsFile = Join-Path $projectRoot 'Directory.Build.props'
 if (-not (Test-Path $propsFile)) { throw "Cannot find $propsFile. Put this script in the repository's scripts directory." }
 if (-not (Test-Path (Join-Path $root 'LICENSE'))) { throw 'Missing GPL-3.0 LICENSE at the repository root.' }
 if (-not $Version) {
     $props = Get-Content -LiteralPath $propsFile -Raw
     $m = [regex]::Match($props, '<Version>\s*(\d+\.\d+\.\d+)\s*</Version>')
-    if (-not $m.Success) { throw 'Cannot detect v2rayN version from Directory.Build.props. Use -Version.' }
+    if (-not $m.Success) { throw 'Cannot detect easyE version from Directory.Build.props. Use -Version.' }
     $Version = $m.Groups[1].Value
 }
 if ($Version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') { throw 'Version must be X.Y.Z' }
@@ -268,7 +268,7 @@ foreach ($entry in $ids.GetEnumerator()) {
         }
     }
 }
-$work = Join-Path $root '.v2rayn-windows-build'
+$work = Join-Path $root '.easye-windows-build'
 $script:Work = $work
 $dist = if ([System.IO.Path]::IsPathRooted($Output)) { $Output } else { Join-Path $root $Output }
 New-Item -ItemType Directory -Force -Path $work, $dist | Out-Null
@@ -299,7 +299,7 @@ $themeTemplate = @'
   <Font Id="4" Height="-16" Weight="450" Foreground="363030" Background="ffffff">Segoe UI</Font>
   <Window Width="640" Height="430" HexStyle="100a0000" FontId="0" Caption="#(loc.Caption)">
     <ImageControl X="32" Y="27" Width="64" Height="64" ImageFile="logo.png" Visible="yes" />
-    <Label X="112" Y="29" Width="-32" Height="44" FontId="1" DisablePrefix="yes">v2rayN</Label>
+    <Label X="112" Y="29" Width="-32" Height="44" FontId="1" DisablePrefix="yes">easyE</Label>
     <Label X="114" Y="77" Width="-32" Height="29" FontId="3" DisablePrefix="yes">#(loc.Tagline)</Label>
     <Page Name="Loading">
       <Label X="32" Y="146" Width="-32" Height="42" FontId="4">#(loc.Preparing)</Label>
@@ -399,11 +399,11 @@ $themeCultures = @(
     @{ Culture = 'fr-FR'; Lcid = 1036 }
 )
 $themeTranslations = [ordered]@{
-    Caption = @('v2rayN Setup', 'v2rayN 安装程序', 'v2rayN 安裝程式', 'Installation de v2rayN')
+    Caption = @('easyE Setup', 'easyE 安装程序', 'easyE 安裝程式', 'Installation de easyE')
     Tagline = @('A modern proxy client', '现代代理客户端', '現代代理用戶端', 'Un client proxy moderne')
     Preparing = @('Preparing setup…', '正在准备安装…', '正在準備安裝…', 'Préparation de l''installation…')
-    HelpHeader = @('v2rayN setup', 'v2rayN 安装程序', 'v2rayN 安裝程式', 'Installation de v2rayN')
-    HelpMessage = @('Install, repair, or remove v2rayN.', '安装、修复或卸载 v2rayN。', '安裝、修復或解除安裝 v2rayN。', 'Installez, réparez ou désinstallez v2rayN.')
+    HelpHeader = @('easyE setup', 'easyE 安装程序', 'easyE 安裝程式', 'Installation de easyE')
+    HelpMessage = @('Install, repair, or remove easyE.', '安装、修复或卸载 easyE。', '安裝、修復或解除安裝 easyE。', 'Installez, réparez ou désinstallez easyE.')
     Close = @('Close', '关闭', '關閉', 'Fermer')
     InstallHeader = @('Ready to install', '准备安装', '準備安裝', 'Prêt à installer')
     InstallMessage = @('Proxy management for Windows.', 'Windows 代理管理工具。', 'Windows 代理管理工具。', 'Gestion de proxy pour Windows.')
@@ -418,19 +418,19 @@ $themeTranslations = [ordered]@{
     StartShortcut = @('Create a Start menu shortcut', '创建开始菜单快捷方式', '建立開始功能表捷徑', 'Créer un raccourci dans le menu Démarrer')
     Save = @('Save', '保存', '儲存', 'Enregistrer')
     Back = @('Back', '返回', '返回', 'Retour')
-    ModifyHeader = @('v2rayN is installed', 'v2rayN 已安装', 'v2rayN 已安裝', 'v2rayN est installé')
-    ModifyMessage = @('You can repair the installation or uninstall v2rayN.', '可以修复安装或卸载 v2rayN。', '您可以修復安裝或解除安裝 v2rayN。', 'Vous pouvez réparer ou désinstaller v2rayN.')
+    ModifyHeader = @('easyE is installed', 'easyE 已安装', 'easyE 已安裝', 'easyE est installé')
+    ModifyMessage = @('You can repair the installation or uninstall easyE.', '可以修复安装或卸载 easyE。', '您可以修復安裝或解除安裝 easyE。', 'Vous pouvez réparer ou désinstaller easyE.')
     Repair = @('Repair', '修复', '修復', 'Réparer')
     Uninstall = @('Uninstall', '卸载', '解除安裝', 'Désinstaller')
     ProgressHeader = @('Setting things up', '正在配置', '正在設定', 'Configuration en cours')
-    ProgressPackage = @('Installing v2rayN…', '正在安装 v2rayN…', '正在安裝 v2rayN…', 'Installation de v2rayN…')
+    ProgressPackage = @('Installing easyE…', '正在安装 easyE…', '正在安裝 easyE…', 'Installation de easyE…')
     Cancel = @('Cancel', '取消', '取消', 'Annuler')
     SuccessHeader = @('Operation completed', '操作已完成', '作業已完成', 'Opération terminée')
-    SuccessUninstall = @('v2rayN was uninstalled', 'v2rayN 已卸载', 'v2rayN 已解除安裝', 'v2rayN a été désinstallé')
-    SuccessInstall = @('v2rayN is ready', 'v2rayN 已准备就绪', 'v2rayN 已準備就緒', 'v2rayN est prêt')
-    SuccessRepair = @('v2rayN was repaired', 'v2rayN 已修复', 'v2rayN 已修復', 'v2rayN a été réparé')
+    SuccessUninstall = @('easyE was uninstalled', 'easyE 已卸载', 'easyE 已解除安裝', 'easyE a été désinstallé')
+    SuccessInstall = @('easyE is ready', 'easyE 已准备就绪', 'easyE 已準備就緒', 'easyE est prêt')
+    SuccessRepair = @('easyE was repaired', 'easyE 已修复', 'easyE 已修復', 'easyE a été réparé')
     SuccessMessage = @('Everything finished successfully.', '操作已成功完成。', '作業已成功完成。', 'L''opération s''est terminée avec succès.')
-    Launch = @('Launch v2rayN', '启动 v2rayN', '啟動 v2rayN', 'Lancer v2rayN')
+    Launch = @('Launch easyE', '启动 easyE', '啟動 easyE', 'Lancer easyE')
     RestartNeeded = @('Restart Windows to finish setup.', '请重启 Windows 以完成安装。', '請重新啟動 Windows 以完成安裝。', 'Redémarrez Windows pour terminer l''installation.')
     Restart = @('Restart', '重启', '重新啟動', 'Redémarrer')
     Done = @('Done', '完成', '完成', 'Terminer')
@@ -497,7 +497,7 @@ foreach ($mapping in $localeMappings.GetEnumerator()) {
         throw "Missing localization file for $cultureName (LCID $lcid)"
     }
     $source = Escape-Xml $localFiles[$cultureName]
-    $localizedPayloads += "      <Payload Id=`"v2rayNLocale$lcid`" Name=`"${lcid}\thm.wxl`" SourceFile=`"$source`" Compressed=`"yes`" />"
+    $localizedPayloads += "      <Payload Id=`"easyELocale$lcid`" Name=`"${lcid}\thm.wxl`" SourceFile=`"$source`" Compressed=`"yes`" />"
 }
 $localePayloadXml = $localizedPayloads -join "`n"
 
@@ -509,7 +509,7 @@ $singRelease = Get-OfficialRelease 'SagerNet/sing-box' $SingBoxRef
 $singVersion = ([string]$singRelease.tag_name) -replace '^v', ''
 Write-Host "Official core releases: Xray $($xrayRelease.tag_name); sing-box $($singRelease.tag_name)"
 
-$themePath = Join-Path $work 'v2rayN-theme.xml'
+$themePath = Join-Path $work 'easyE-theme.xml'
 [System.IO.File]::WriteAllText($themePath, $themeTemplate, [System.Text.UTF8Encoding]::new($false))
 
 
@@ -542,8 +542,8 @@ try {
         }
         foreach ($flavor in $flavors) {
             $script:Stage = "Publishing $flavor $arch"
-            $project = if ($flavor -eq 'wpf') { 'v2rayN/v2rayN.Windows/v2rayN.Windows.csproj' } else { 'v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj' }
-            $iconSource = if ($flavor -eq 'wpf') { 'v2rayN/v2rayN.Windows/Resources/v2rayN.ico' } else { 'v2rayN/v2rayN.Desktop/Assets/v2rayN.ico' }
+            $project = if ($flavor -eq 'wpf') { 'easyE/easyE.Windows/easyE.Windows.csproj' } else { 'easyE/easyE.Desktop/easyE.Desktop.csproj' }
+            $iconSource = if ($flavor -eq 'wpf') { 'easyE/easyE.Windows/Resources/easyE.ico' } else { 'easyE/easyE.Desktop/Assets/easyE.ico' }
             $out = Join-Path $work "publish-$flavor-$arch"
             if (Test-Path $out) { Remove-Item -LiteralPath $out -Recurse -Force }
             New-Item -ItemType Directory -Force -Path $out | Out-Null
@@ -557,7 +557,7 @@ try {
                 '-o', $out
             )
             Run 'dotnet' @(
-                'publish', './v2rayN/AmazTool/AmazTool.csproj',
+                'publish', './easyE/AmazTool/AmazTool.csproj',
                 '-c', 'Release',
                 '-r', $map.Rid,
                 '-p:SelfContained=true',
@@ -566,7 +566,7 @@ try {
                 '-o', $out
             )
             Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $out 'LICENSE.txt') -Force
-            Assert-Machine (Join-Path $out 'v2rayN.exe') $map.Machine
+            Assert-Machine (Join-Path $out 'easyE.exe') $map.Machine
             Assert-Machine (Join-Path $out 'AmazTool.exe') $map.Machine
             $binDest = Join-Path $out 'bin'
             New-Item -ItemType Directory -Force -Path $binDest | Out-Null
@@ -579,8 +579,8 @@ try {
             $graph = Build-MsiFileGraph $out
             Write-Host "MSI files: $($graph.Count) (all files are upgradeable)"
             $flavorLabel = if ($flavor -eq 'wpf') { 'WPF' } else { 'Desktop' }
-            $folderName = if ($flavor -eq 'wpf') { 'v2rayN' } else { 'v2rayN Desktop' }
-            $regKey = "Software\v2rayN\Installer\$flavor\$arch"
+            $folderName = if ($flavor -eq 'wpf') { 'easyE' } else { 'easyE Desktop' }
+            $regKey = "Software\easyE\Installer\$flavor\$arch"
             $msiGuid = $ids["$flavor/$arch"][0]
             $bundleGuid = $ids["$flavor/$arch"][1]
             $iconPath = Join-Path $root $iconSource
@@ -591,9 +591,9 @@ try {
             $iconBitmap = $iconObject.ToBitmap()
             try { $iconBitmap.Save($logo, [System.Drawing.Imaging.ImageFormat]::Png) }
             finally { $iconBitmap.Dispose(); $iconObject.Dispose() }
-            $shortcutName = if ($flavor -eq 'wpf') { 'v2rayN' } else { 'v2rayN Desktop' }
+            $shortcutName = if ($flavor -eq 'wpf') { 'easyE' } else { 'easyE Desktop' }
             $templateVars = @{
-                'NAME' = Escape-Xml "v2rayN $flavorLabel ($arch)"
+                'NAME' = Escape-Xml "easyE $flavorLabel ($arch)"
                 'SHORTCUT_NAME' = Escape-Xml $shortcutName
                 'VERSION' = Escape-Xml $Version
                 'MSIGUID' = Escape-Xml $msiGuid
@@ -617,8 +617,8 @@ try {
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Package Name="{{NAME}}" Manufacturer="2dust" Version="{{VERSION}}" UpgradeCode="{{MSIGUID}}" Scope="perMachine" InstallerVersion="500" Language="1033">
     <MediaTemplate EmbedCab="yes" />
-    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of v2rayN is installed." />
-    <util:CloseApplication Id="CloseV2rayN" Target="v2rayN.exe" CloseMessage="yes" PromptToContinue="yes" Description="Save your changes and close v2rayN before continuing." Timeout="20" RebootPrompt="yes" />
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of easyE is installed." />
+    <util:CloseApplication Id="CloseEasyE" Target="easyE.exe" CloseMessage="yes" PromptToContinue="yes" Description="Save your changes and close easyE before continuing." Timeout="20" RebootPrompt="yes" />
     <Property Id="CREATE_DESKTOP_SHORTCUT" Value="1" Secure="yes" />
     <Property Id="CREATE_STARTMENU_SHORTCUT" Value="1" Secure="yes" />
     <Property Id="PREVIOUS_DIR" Secure="yes"><RegistrySearch Id="FindPreviousDir" Root="HKLM" Key="{{REGKEY}}" Name="InstallDir" Type="raw" /></Property>
@@ -631,7 +631,7 @@ try {
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="INSTALLFOLDER" Name="{{DIRNAME}}" />
     </StandardDirectory>
-    <StandardDirectory Id="ProgramMenuFolder"><Directory Id="V2RAYNMENU" Name="{{SHORTCUT_NAME}}" /></StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder"><Directory Id="EASYEMENU" Name="{{SHORTCUT_NAME}}" /></StandardDirectory>
     <Component Id="DirState" Directory="INSTALLFOLDER" Guid="*">
       <CreateFolder Directory="D_{{BIN_ID}}" />
       <CreateFolder Directory="D_{{CONFIG_ID}}" />
@@ -655,15 +655,15 @@ try {
       <RemoveFolder Id="RemoveAppFolder" On="uninstall" />
     </Component>
     <Component Id="DesktopLink" Directory="DesktopFolder" Guid="*">
-      <Shortcut Id="DesktopShortcut" Name="{{SHORTCUT_NAME}}" Target="[INSTALLFOLDER]v2rayN.exe" WorkingDirectory="INSTALLFOLDER" />
+      <Shortcut Id="DesktopShortcut" Name="{{SHORTCUT_NAME}}" Target="[INSTALLFOLDER]easyE.exe" WorkingDirectory="INSTALLFOLDER" />
       <RegistryValue Root="HKLM" Key="{{REGKEY}}" Name="DesktopLink" Value="1" Type="integer" KeyPath="yes" />
     </Component>
-    <Component Id="StartMenuLink" Directory="V2RAYNMENU" Guid="*">
-      <Shortcut Id="StartMenuShortcut" Name="{{SHORTCUT_NAME}}" Target="[INSTALLFOLDER]v2rayN.exe" WorkingDirectory="INSTALLFOLDER" />
+    <Component Id="StartMenuLink" Directory="EASYEMENU" Guid="*">
+      <Shortcut Id="StartMenuShortcut" Name="{{SHORTCUT_NAME}}" Target="[INSTALLFOLDER]easyE.exe" WorkingDirectory="INSTALLFOLDER" />
       <RemoveFolder Id="RemoveMenu" On="uninstall" />
       <RegistryValue Root="HKLM" Key="{{REGKEY}}" Name="StartMenuLink" Value="1" Type="integer" KeyPath="yes" />
     </Component>
-    <Feature Id="Main" Title="v2rayN" Level="1" AllowAbsent="no" Display="expand" AllowAdvertise="no" ConfigurableDirectory="INSTALLFOLDER">
+    <Feature Id="Main" Title="easyE" Level="1" AllowAbsent="no" Display="expand" AllowAdvertise="no" ConfigurableDirectory="INSTALLFOLDER">
       <ComponentGroupRef Id="AllFiles" />
       <ComponentRef Id="DirState" />
       <Feature Id="DesktopOpt" Title="Desktop shortcut" Level="1" AllowAdvertise="no">
@@ -710,7 +710,7 @@ try {
     <SetVariable Id="RestoreDesktop" Variable="CreateDesktopShortcut" Type="numeric" Value="[PreviousDesktopEnabled]" Condition='PreviousDesktopEnabled = "0" OR PreviousDesktopEnabled = "1"' After="GetDesktop" />
     <SetVariable Id="RestoreStart" Variable="CreateStartMenuShortcut" Type="numeric" Value="[PreviousStartMenuEnabled]" Condition='PreviousStartMenuEnabled = "0" OR PreviousStartMenuEnabled = "1"' After="GetStart" />
     <BootstrapperApplication>
-      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLargeLicense" ThemeFile="{{THEME}}" LocalizationFile="{{LOCALIZATION}}" LogoFile="{{LOGO}}" LicenseUrl="" ShowVersion="yes" LaunchTarget="[InstallFolder]\v2rayN.exe" SuppressRepair="no" SuppressOptionsUI="no" />
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLargeLicense" ThemeFile="{{THEME}}" LocalizationFile="{{LOCALIZATION}}" LogoFile="{{LOGO}}" LicenseUrl="" ShowVersion="yes" LaunchTarget="[InstallFolder]\easyE.exe" SuppressRepair="no" SuppressOptionsUI="no" />
 {{LOCALPAYLOADS}}
     </BootstrapperApplication>
     <Chain>
@@ -729,7 +729,7 @@ try {
             [System.IO.File]::WriteAllText($bundleSource, $bundleText, [System.Text.UTF8Encoding]::new($false))
             $archSuffix = @{ x64='64'; x86='86'; arm64='arm64' }[$arch]
             $desktopSuffix = if ($flavor -eq 'desktop') { '-desktop' } else { '' }
-            $fileName = "v2rayN-windows-$archSuffix$desktopSuffix.exe"
+            $fileName = "easyE-windows-$archSuffix$desktopSuffix.exe"
             $setup = Join-Path $dist $fileName
             $script:Stage = "Building $flavor $arch native EXE installer"
             Run $wix @('build',$bundleSource,'-arch',$map.Wix,'-ext','WixToolset.Util.wixext','-ext','WixToolset.BootstrapperApplications.wixext','-o',$setup)

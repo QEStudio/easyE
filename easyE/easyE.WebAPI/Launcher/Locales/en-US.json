@@ -1,0 +1,22 @@
+{
+    "launcher": {
+        "started": "easyE.WebAPI is running in the background.\nAPI health endpoint: {url}\nThe service is detached from this terminal; Ctrl+C will not stop it.\nStop it with: {command} --stop\nRun in the foreground with: {command} --foreground",
+        "alreadyRunning": "easyE.WebAPI is already running.\nAPI health endpoint: {url}\nStop it with: {command} --stop",
+        "foregroundStarted": "easyE.WebAPI is running in the foreground.\nAPI health endpoint: {url}\nPress Ctrl+C to stop the service gracefully.",
+        "stopNotRunning": "easyE.WebAPI is not running for this data directory.",
+        "stopSucceeded": "easyE.WebAPI stopped.",
+        "stopIdentityUnverified": "Cannot safely stop easyE.WebAPI: instance identity could not be verified; no signal was sent.",
+        "stopUnprobeable": "Cannot safely stop easyE.WebAPI: the configured listeners have no loopback HTTP health endpoint to verify the instance (for example HTTPS-only or an explicit non-loopback address); no signal was sent.",
+        "stopSupervisorManaged": "This instance is managed by systemd. Use systemctl stop for its unit; --stop will not compete with the supervisor.",
+        "stopCoreStillRunning": "The Web host stopped, but a tracked Core child process is still running. Check the service log before force-stopping it.",
+        "stopSignalFailed": "Could not send SIGTERM to easyE.WebAPI.",
+        "stopTimedOut": "easyE.WebAPI received SIGTERM but did not stop within the expected time.",
+        "stopTimedOutStage": "Last observed cleanup stage: {stage}.",
+        "stopUnsupported": "--stop is supported only on Linux.",
+        "startFailed": "easyE.WebAPI failed to start; run with --foreground to see details.",
+        "startUnprobeable": "easyE.WebAPI cannot start in the background: the configured listeners have no loopback HTTP health endpoint to verify the instance (for example HTTPS-only or an explicit non-loopback address). Run with --foreground instead.",
+        "existingUnhealthy": "An instance for this data directory is starting but is not ready yet; try again shortly.",
+        "instanceInUse": "A easyE.WebAPI instance is already using this data directory.",
+        "help": "easyE.WebAPI - the headless Web API service of easyE\n\nUsage: easyE.WebAPI [options]\n\nOptions:\n  --foreground        Run in the foreground; Ctrl+C stops it safely and logs stay on the terminal\n  --background        Run in the background, detached from the terminal (Linux default in a terminal)\n  --stop              Stop the instance running for the same data directory (Linux only)\n  --help, -h          Show this help and exit\n\nOther arguments (for example --urls http://0.0.0.0:5080) are passed to the web host.\n\nCommon configuration (environment variables; can live in an .env file next to the executable):\n  EASYE_WEB_API_KEY          Management Key; required when listening beyond 127.0.0.1\n  ASPNETCORE_URLS             Listen address, default http://127.0.0.1:5080\n  EASYE_WEB_ALLOWED_ORIGINS  Allowed cross-origin sources\n  EASYE_WEB_AUTOSTART=true   Start the Core together with the web service\n  EASYE_WEB_PROXY_PORT       Local proxy port (used by update checks)\n\nDocs: https://github.com/QEStudio/easyE/tree/master/easyE/easyE.WebAPI"
+    }
+}

@@ -15,6 +15,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+Add-Type -AssemblyName System.Xml.Linq
 $script:Stage = 'Initialization'
 trap {
     [Console]::Error.WriteLine("easyE packaging failed: $script:Stage")

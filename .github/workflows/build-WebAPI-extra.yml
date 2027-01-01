@@ -128,6 +128,7 @@ jobs:
           "$publish/bin/xray/xray" -version
           "$publish/bin/sing_box/sing-box" version
           "$publish/bin/mihomo/mihomo" -v
+          "$publish/bin/easytier/easytier-core" --version
       - name: Smoke-test the published API (native riscv64)
         shell: bash
         run: |
@@ -282,6 +283,7 @@ jobs:
             ./bin/xray/xray -version >/dev/null || rc=9
             ./bin/sing_box/sing-box version >/dev/null || rc=9
             ./bin/mihomo/mihomo -v >/dev/null || rc=9
+            ./bin/easytier/easytier-core --version >/dev/null || rc=9
             ./easyE.WebAPI --help >/dev/null || rc=9
             EASYE_WEB_API_KEY=ci-smoke-key-0123456789abcdef ASPNETCORE_URLS=http://127.0.0.1:5080 ./easyE.WebAPI --foreground > /tmp/smoke.log 2>&1 &
             APP=$!

@@ -43,33 +43,33 @@ EXECUTABLE_NAMES = {
 }
 REQUIRED_FILES = {
     "linux-x64": (
-        "easyE.WebAPI", BUILD_IDENTITY_NAME, "bin/sing_box/libcronet.so", "bin/geosite.dat",
+        "easyE.WebAPI", BUILD_IDENTITY_NAME, "bin/easytier/easytier-core", "bin/sing_box/libcronet.so", "bin/geosite.dat",
         "bin/geoip.dat", "bin/geoip.metadb", "bin/Country.mmdb", "bin/srss/geosite-category-ads-all.srs",
     ),
     "linux-arm64": (
-        "easyE.WebAPI", BUILD_IDENTITY_NAME, "bin/sing_box/libcronet.so", "bin/geosite.dat",
+        "easyE.WebAPI", BUILD_IDENTITY_NAME, "bin/easytier/easytier-core", "bin/sing_box/libcronet.so", "bin/geosite.dat",
         "bin/geoip.dat", "bin/geoip.metadb", "bin/Country.mmdb", "bin/srss/geosite-category-ads-all.srs",
     ),
     "linux-riscv64": (
-        "easyE.WebAPI", BUILD_IDENTITY_NAME, "bin/geosite.dat",
+        "easyE.WebAPI", BUILD_IDENTITY_NAME, "bin/easytier/easytier-core", "bin/geosite.dat",
         "bin/geoip.dat", "bin/geoip.metadb", "bin/Country.mmdb", "bin/srss/geosite-category-ads-all.srs",
     ),
     "linux-loongarch64": (
-        "easyE.WebAPI", BUILD_IDENTITY_NAME, "bin/geosite.dat",
+        "easyE.WebAPI", BUILD_IDENTITY_NAME, "bin/easytier/easytier-core", "bin/geosite.dat",
         "bin/geoip.dat", "bin/geoip.metadb", "bin/Country.mmdb", "bin/srss/geosite-category-ads-all.srs",
     ),
     "win-x64": (
         "easyE.WebAPI.exe", BUILD_IDENTITY_NAME, "bin/xray/xray.exe", "bin/sing_box/sing-box.exe",
-        "bin/mihomo/mihomo.exe", "bin/geosite.dat", "bin/geoip.dat", "bin/geoip.metadb", "bin/Country.mmdb",
+        "bin/mihomo/mihomo.exe", "bin/easytier/easytier-core.exe", "bin/geosite.dat", "bin/geoip.dat", "bin/geoip.metadb", "bin/Country.mmdb",
     ),
     "win-arm64": (
         "easyE.WebAPI.exe", BUILD_IDENTITY_NAME, "bin/xray/xray.exe", "bin/sing_box/sing-box.exe",
-        "bin/mihomo/mihomo.exe", "bin/geosite.dat", "bin/geoip.dat", "bin/geoip.metadb", "bin/Country.mmdb",
+        "bin/mihomo/mihomo.exe", "bin/easytier/easytier-core.exe", "bin/geosite.dat", "bin/geoip.dat", "bin/geoip.metadb", "bin/Country.mmdb",
     ),
 }
-LINUX_REQUIRED_EXECUTABLES = ("bin/xray/xray", "bin/sing_box/sing-box", "bin/mihomo/mihomo")
+LINUX_REQUIRED_EXECUTABLES = ("bin/xray/xray", "bin/sing_box/sing-box", "bin/mihomo/mihomo", "bin/easytier/easytier-core")
 WINDOWS_REQUIRED_EXECUTABLES = (
-    "easyE.WebAPI.exe", "bin/xray/xray.exe", "bin/sing_box/sing-box.exe", "bin/mihomo/mihomo.exe",
+    "easyE.WebAPI.exe", "bin/xray/xray.exe", "bin/sing_box/sing-box.exe", "bin/mihomo/mihomo.exe", "bin/easytier/easytier-core.exe",
 )
 BLOCK_SIZE = 1024 * 1024
 

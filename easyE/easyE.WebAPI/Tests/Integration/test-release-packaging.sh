@@ -11,7 +11,7 @@ trap 'rm -rf "$temporary"' EXIT HUP INT TERM
 make_publish_fixture() {
   local rid="$1"
   local publish="$temporary/publish-$rid"
-  local app_executable="easyE.WebAPI" xray="bin/xray/xray" sing_box="bin/sing_box/sing-box" mihomo="bin/mihomo/mihomo"
+  local app_executable="easyE.WebAPI" xray="bin/xray/xray" sing_box="bin/sing_box/sing-box" mihomo="bin/mihomo/mihomo" easytier="bin/easytier/easytier-core"
   local pe_machine=""
   case "$rid" in
     win-x64) pe_machine="0x8664" ;;
@@ -22,10 +22,11 @@ make_publish_fixture() {
     xray="bin/xray/xray.exe"
     sing_box="bin/sing_box/sing-box.exe"
     mihomo="bin/mihomo/mihomo.exe"
+    easytier="bin/easytier/easytier-core.exe"
   fi
-  mkdir -p "$publish/bin/xray" "$publish/bin/sing_box" "$publish/bin/mihomo" "$publish/bin/srss"
+  mkdir -p "$publish/bin/xray" "$publish/bin/sing_box" "$publish/bin/mihomo" "$publish/bin/easytier" "$publish/bin/srss"
   if [[ -n "$pe_machine" ]]; then
-    python3 - "$publish/$app_executable" "$publish/$xray" "$publish/$sing_box" "$publish/$mihomo" "$pe_machine" <<'PY'
+    python3 - "$publish/$app_executable" "$publish/$xray" "$publish/$sing_box" "$publish/$mihomo" "$publish/$easytier" "$pe_machine" <<'PY'
 from pathlib import Path
 import struct
 import sys
@@ -46,7 +47,7 @@ PY
   else
     printf '#!/bin/sh\nexit 0\n' > "$publish/$app_executable"
     chmod 755 "$publish/$app_executable"
-    for executable in "$xray" "$sing_box" "$mihomo"; do
+    for executable in "$xray" "$sing_box" "$mihomo" "$easytier"; do
       printf '#!/bin/sh\nexit 0\n' > "$publish/$executable"
       chmod 755 "$publish/$executable"
     done

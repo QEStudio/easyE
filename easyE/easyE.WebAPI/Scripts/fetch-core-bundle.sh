@@ -10,10 +10,10 @@ rid="$1"
 destination="$2"
 
 case "$rid" in
-  linux-x64) bundle="v2rayN-linux-64" ;;
-  linux-arm64) bundle="v2rayN-linux-arm64" ;;
-  linux-riscv64) bundle="v2rayN-linux-riscv64" ;;
-  linux-loongarch64) bundle="v2rayN-linux-loong64" ;;
+  linux-x64) bundle="v2rayN-linux-64"; easytier_arch="x86_64" ;;
+  linux-arm64) bundle="v2rayN-linux-arm64"; easytier_arch="aarch64" ;;
+  linux-riscv64) bundle="v2rayN-linux-riscv64"; easytier_arch="riscv64" ;;
+  linux-loongarch64) bundle="v2rayN-linux-loong64"; easytier_arch="loongarch64" ;;
   *)
     echo "Unsupported runtime identifier: $rid" >&2
     exit 2
@@ -66,4 +66,29 @@ if [ -f "$destination/sing_box/libcronet.so" ]; then
   chmod 644 "$destination/sing_box/libcronet.so"
 fi
 
-printf 'Integrated complete upstream %s Core/data bin payload into %s\n' "$rid" "$destination"
+# easytier-core is not part of the upstream core bundle; fetch the official
+# EasyTier release for this RID so the WebAPI ships with a working core.
+easytier_ver="${EASYTIER_VER:-}"
+if [ -z "$easytier_ver" ]; then
+  easytier_ver="$(curl -fsSL https://api.github.com/repos/EasyTier/EasyTier/releases/latest \
+    | grep -Eo '"tag_name":[[:space:]]*"v[^"]+"' \
+    | sed -E 's/.*"v([^"]+)".*/\1/' \
+    | head -n1)"
+fi
+if [ -z "$easytier_ver" ]; then
+  echo "Failed to determine the latest EasyTier release" >&2
+  exit 1
+fi
+easytier_url="https://github.com/EasyTier/EasyTier/releases/download/v${easytier_ver}/easytier-linux-${easytier_arch}-v${easytier_ver}.zip"
+echo "Downloading easytier-core: $easytier_url"
+curl --fail --location --retry 3 --retry-delay 2 --silent --show-error \
+  --output "$temporary_directory/easytier.zip" "$easytier_url"
+unzip -q "$temporary_directory/easytier.zip" -d "$temporary_directory/easytier"
+mkdir -p "$destination/easytier"
+install -m 755 "$temporary_directory/easytier/easytier-linux-${easytier_arch}/easytier-core" "$destination/easytier/easytier-core"
+if [ ! -x "$destination/easytier/easytier-core" ]; then
+  echo "Core bundle is missing required asset: easytier/easytier-core" >&2
+  exit 1
+fi
+
+printf 'Integrated complete upstream %s Core/data bin payload (plus easytier-core) into %s\n' "$rid" "$destination"

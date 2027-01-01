@@ -186,9 +186,23 @@ jobs:
             New-Item -ItemType Directory -Path $destinationBin -Force | Out-Null
             Copy-Item -Path (Join-Path $sourceBin '*') -Destination $destinationBin -Recurse -Force
           }
+          $easytierTag = if ($env:EASYTIER_VER) { if ($env:EASYTIER_VER -like 'v*') { $env:EASYTIER_VER } else { "v$env:EASYTIER_VER" } } else { (Invoke-RestMethod -Uri 'https://api.github.com/repos/EasyTier/EasyTier/releases/latest' -Headers @{ 'User-Agent' = 'easyE-WebAPI-packager' }).tag_name }
+          $easytierVersion = $easytierTag -replace '^v', ''
+          $easytierBundle = Join-Path $env:RUNNER_TEMP "easytier-windows-x86_64-v$easytierVersion.zip"
+          $easytierExpanded = Join-Path $env:RUNNER_TEMP 'easytier-windows-x86_64-core'
+          Invoke-WebRequest -Uri "https://github.com/EasyTier/EasyTier/releases/download/$easytierTag/easytier-windows-x86_64-v$easytierVersion.zip" -OutFile $easytierBundle
+          Expand-Archive -LiteralPath $easytierBundle -DestinationPath $easytierExpanded -Force
+          $easytierSource = Join-Path $easytierExpanded 'easytier-windows-x86_64'
+          foreach ($directory in @($publishDirectory, $previousDirectory)) {
+            $easytierDest = Join-Path $directory 'bin\easytier'
+            New-Item -ItemType Directory -Path $easytierDest -Force | Out-Null
+            foreach ($file in @('easytier-core.exe', 'wintun.dll', 'Packet.dll', 'WinDivert64.sys')) {
+              Copy-Item -LiteralPath (Join-Path $easytierSource $file) -Destination $easytierDest -Force
+            }
+          }
           foreach ($directory in @($publishDirectory, $previousDirectory)) {
             $checkBin = Join-Path $directory 'bin'
-            foreach ($relative in @('xray\xray.exe','sing_box\sing-box.exe','mihomo\mihomo.exe','geoip.dat','geosite.dat','geoip.metadb','Country.mmdb')) {
+            foreach ($relative in @('xray\xray.exe','sing_box\sing-box.exe','mihomo\mihomo.exe','easytier\easytier-core.exe','geoip.dat','geosite.dat','geoip.metadb','Country.mmdb')) {
               $required = Join-Path $checkBin $relative
               if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Missing Windows Core asset: $required" }
             }
@@ -200,6 +214,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "sing-box.exe smoke failed: $LASTEXITCODE" }
           & (Join-Path $candidateBin 'mihomo\mihomo.exe') -v
           if ($LASTEXITCODE -ne 0) { throw "mihomo.exe smoke failed: $LASTEXITCODE" }
+          & (Join-Path $candidateBin 'easytier\easytier-core.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw "easytier-core.exe smoke failed: $LASTEXITCODE" }
       - name: Smoke-test Windows backup restore handoff and Core intent recovery
         if: inputs.release_tag != ''
         shell: pwsh
@@ -312,7 +328,19 @@ jobs:
           $destinationBin = Join-Path $publishDirectory 'bin'
           New-Item -ItemType Directory -Path $destinationBin -Force | Out-Null
           Copy-Item -Path (Join-Path $sourceBin '*') -Destination $destinationBin -Recurse -Force
-          foreach ($relative in @('xray\xray.exe','sing_box\sing-box.exe','mihomo\mihomo.exe','geoip.dat','geosite.dat','geoip.metadb','Country.mmdb')) {
+          $easytierTag = if ($env:EASYTIER_VER) { if ($env:EASYTIER_VER -like 'v*') { $env:EASYTIER_VER } else { "v$env:EASYTIER_VER" } } else { (Invoke-RestMethod -Uri 'https://api.github.com/repos/EasyTier/EasyTier/releases/latest' -Headers @{ 'User-Agent' = 'easyE-WebAPI-packager' }).tag_name }
+          $easytierVersion = $easytierTag -replace '^v', ''
+          $easytierBundle = Join-Path $env:RUNNER_TEMP "easytier-windows-arm64-v$easytierVersion.zip"
+          $easytierExpanded = Join-Path $env:RUNNER_TEMP 'easytier-windows-arm64-core'
+          Invoke-WebRequest -Uri "https://github.com/EasyTier/EasyTier/releases/download/$easytierTag/easytier-windows-arm64-v$easytierVersion.zip" -OutFile $easytierBundle
+          Expand-Archive -LiteralPath $easytierBundle -DestinationPath $easytierExpanded -Force
+          $easytierSource = Join-Path $easytierExpanded 'easytier-windows-arm64'
+          $easytierDest = Join-Path $destinationBin 'easytier'
+          New-Item -ItemType Directory -Path $easytierDest -Force | Out-Null
+          foreach ($file in @('easytier-core.exe', 'wintun.dll', 'Packet.dll', 'WinDivert64.sys')) {
+            Copy-Item -LiteralPath (Join-Path $easytierSource $file) -Destination $easytierDest -Force
+          }
+          foreach ($relative in @('xray\xray.exe','sing_box\sing-box.exe','mihomo\mihomo.exe','easytier\easytier-core.exe','geoip.dat','geosite.dat','geoip.metadb','Country.mmdb')) {
             $required = Join-Path $destinationBin $relative
             if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Missing Windows ARM64 Core asset: $required" }
           }
@@ -322,6 +350,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "sing-box.exe smoke failed: $LASTEXITCODE" }
           & (Join-Path $destinationBin 'mihomo\mihomo.exe') -v
           if ($LASTEXITCODE -ne 0) { throw "mihomo.exe smoke failed: $LASTEXITCODE" }
+          & (Join-Path $destinationBin 'easytier\easytier-core.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw "easytier-core.exe smoke failed: $LASTEXITCODE" }
       - name: Package Windows ARM64 full-install and app-only ZIPs
         if: inputs.release_tag != ''
         shell: pwsh
@@ -391,6 +421,7 @@ jobs:
           "$publish/bin/xray/xray" -version
           "$publish/bin/sing_box/sing-box" version
           "$publish/bin/mihomo/mihomo" -v
+          "$publish/bin/easytier/easytier-core" --version
       - uses: actions/upload-artifact@v7
         if: needs.identity.outputs.release == 'true'
         with:

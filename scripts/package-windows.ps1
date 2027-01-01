@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateSet('all', 'x64', 'x86', 'i386', 'arm64')]
     [string]$Arch = 'all',

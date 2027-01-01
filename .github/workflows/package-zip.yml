@@ -109,7 +109,7 @@ jobs:
         import sys, zipfile
         bundle, etzip, asset = sys.argv[1:4]
         exe = "easytier-core.exe" if "windows-" in asset else "easytier-core"
-        extra = {"wintun.dll", "Packet.dll", "WinDivert64.sys", "WinDivert32.sys"}
+        extra = {"wintun.dll", "Packet.dll", "WinDivert.dll", "WinDivert64.sys", "WinDivert32.sys"}
         with zipfile.ZipFile(bundle) as z:
             top = z.namelist()[0].split("/")[0]
         with zipfile.ZipFile(etzip) as zin, zipfile.ZipFile(bundle, "a", zipfile.ZIP_DEFLATED) as zout:

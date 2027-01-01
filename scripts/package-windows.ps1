@@ -536,7 +536,7 @@ try {
         $easytierAsset = @{ x86="easytier-windows-i686-v$easytierVersion.zip"; x64="easytier-windows-x86_64-v$easytierVersion.zip"; arm64="easytier-windows-arm64-v$easytierVersion.zip" }[$arch]
         Download-OfficialCore $xrayRelease 'XTLS/Xray-core' $xrayAsset 'xray.exe' $xrayDest $map.Machine @('wintun.dll') (Join-Path $coreScratch 'xray')
         Download-OfficialCore $singRelease 'SagerNet/sing-box' $singAsset 'sing-box.exe' $singDest $map.Machine @('libcronet.dll') (Join-Path $coreScratch 'sing-box')
-        Download-OfficialCore $easytierRelease 'EasyTier/EasyTier' $easytierAsset 'easytier-core.exe' $easytierDest $map.Machine @('wintun.dll', 'Packet.dll', 'WinDivert64.sys', 'WinDivert32.sys') (Join-Path $coreScratch 'easytier')
+        Download-OfficialCore $easytierRelease 'EasyTier/EasyTier' $easytierAsset 'easytier-core.exe' $easytierDest $map.Machine @('wintun.dll', 'Packet.dll', 'WinDivert.dll', 'WinDivert64.sys', 'WinDivert32.sys') (Join-Path $coreScratch 'easytier')
         $script:Stage = "Downloading $arch rule databases (non-executable assets)"
         Download-RuleAssets $binSource
         $script:Stage = "Downloading $arch UWP loopback helper"

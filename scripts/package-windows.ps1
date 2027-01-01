@@ -93,7 +93,7 @@ function Download-File([string]$Url, [string]$Destination) {
 }
 
 function Get-OfficialRelease([string]$Repository, [string]$Ref) {
-    if ($Repository -notin @('XTLS/Xray-core', 'SagerNet/sing-box')) {
+    if ($Repository -notin @('XTLS/Xray-core', 'SagerNet/sing-box', 'EasyTier/EasyTier')) {
         throw "Unsupported upstream core repository: $Repository"
     }
     $headers = @{ 'User-Agent' = 'easyE-source-packager'; 'Accept' = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }

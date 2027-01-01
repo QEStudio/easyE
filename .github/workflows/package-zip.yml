@@ -86,6 +86,40 @@ jobs:
       run: |
         wget -nv -O "${{ steps.package-vars.outputs.package_file }}" "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-$Target-$Arch.zip"
 
+    - name: Add easytier-core to core bundle
+      shell: bash
+      run: |
+        set -euo pipefail
+        case "$Target-$Arch" in
+          windows-64)   ET_ASSET="easytier-windows-x86_64" ;;
+          windows-arm64) ET_ASSET="easytier-windows-arm64" ;;
+          linux-64)     ET_ASSET="easytier-linux-x86_64" ;;
+          linux-arm64)  ET_ASSET="easytier-linux-aarch64" ;;
+          macos-64)     ET_ASSET="easytier-macos-x86_64" ;;
+          macos-arm64)  ET_ASSET="easytier-macos-aarch64" ;;
+          *) echo "unsupported target $Target-$Arch"; exit 1 ;;
+        esac
+        ET_VER="${EASYTIER_VER:-}"
+        if [[ -z "$ET_VER" ]]; then
+          ET_VER="$(curl -fsSL https://api.github.com/repos/EasyTier/EasyTier/releases/latest | grep -Eo '"tag_name":\s*"v[^"]+"' | sed -E 's/.*"v([^"]+)".*/\1/' | head -n1)"
+        fi
+        ET_TMP="$(mktemp -d)"
+        wget -nv -O "$ET_TMP/easytier.zip" "https://github.com/EasyTier/EasyTier/releases/download/v${ET_VER}/${ET_ASSET}-v${ET_VER}.zip"
+        python3 - "${{ steps.package-vars.outputs.package_file }}" "$ET_TMP/easytier.zip" "$ET_ASSET" <<'PY'
+        import sys, zipfile
+        bundle, etzip, asset = sys.argv[1:4]
+        exe = "easytier-core.exe" if "windows-" in asset else "easytier-core"
+        extra = {"wintun.dll", "Packet.dll", "WinDivert64.sys", "WinDivert32.sys"}
+        with zipfile.ZipFile(bundle) as z:
+            top = z.namelist()[0].split("/")[0]
+        with zipfile.ZipFile(etzip) as zin, zipfile.ZipFile(bundle, "a", zipfile.ZIP_DEFLATED) as zout:
+            for name in zin.namelist():
+                base = name.rsplit("/", 1)[-1]
+                if base == exe or ("windows-" in asset and base in extra):
+                    zout.writestr(f"{top}/bin/easytier/{base}", zin.read(name))
+        PY
+        rm -rf "$ET_TMP"
+
     - name: Package zip archive
       shell: bash
       run: |

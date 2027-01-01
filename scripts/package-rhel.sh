@@ -359,6 +359,53 @@ download_singbox() {
   rm -rf "$tmp"
 }
 
+
+easytier_url_for_rid() {
+  local rid="$1"
+  local ver="$2"
+
+  case "$rid" in
+    linux-x64)         echo "https://github.com/EasyTier/EasyTier/releases/download/v${ver}/easytier-linux-x86_64-v${ver}.zip" ;;
+    linux-arm64)       echo "https://github.com/EasyTier/EasyTier/releases/download/v${ver}/easytier-linux-aarch64-v${ver}.zip" ;;
+    linux-riscv64)     echo "https://github.com/EasyTier/EasyTier/releases/download/v${ver}/easytier-linux-riscv64-v${ver}.zip" ;;
+    linux-loongarch64) echo "https://github.com/EasyTier/EasyTier/releases/download/v${ver}/easytier-linux-loongarch64-v${ver}.zip" ;;
+    *)                 return 1 ;;
+  esac
+}
+
+download_easytier() {
+  local outdir="$1"
+  local rid="$2"
+  local ver="${EASYTIER_VER:-}"
+  local url=""
+  local tmp=""
+  local bin=""
+
+  mkdir -p "$outdir"
+
+  if [[ -z "$ver" ]]; then
+    ver="$(curl -fsSL https://api.github.com/repos/EasyTier/EasyTier/releases/latest \
+      | grep -Eo '"tag_name":\s*"v[^"]+"' \
+      | sed -E 's/.*"v([^"]+)".*/\1/' \
+      | head -n1)" || true
+  fi
+
+  [[ -n "$ver" ]] || { echo "[easytier] Failed to get version"; return 1; }
+  url="$(easytier_url_for_rid "$rid" "$ver")" || { echo "[easytier] Unsupported RID: $rid"; return 1; }
+
+  echo "[+] Download easytier-core: $url"
+
+  tmp="$(mktemp -d)"
+  curl -fL "$url" -o "$tmp/easytier.zip" || { rm -rf "$tmp"; return 1; }
+  unzip -q "$tmp/easytier.zip" -d "$tmp" || { rm -rf "$tmp"; return 1; }
+
+  bin="$(find "$tmp" -type f -name 'easytier-core' | head -n1 || true)"
+  [[ -n "$bin" ]] || { echo "[!] easytier-core unpack failed"; rm -rf "$tmp"; return 1; }
+
+  install -m 755 "$bin" "$outdir/easytier-core" || { rm -rf "$tmp"; return 1; }
+  rm -rf "$tmp"
+}
+
 unify_geo_layout() {
   local outroot="$1"
   local n
@@ -442,6 +489,8 @@ populate_assets_zip_mode() {
   unify_geo_layout "$outroot"
   rm -rf "$tmp"
 
+  download_easytier "$outroot/bin/easytier" "$rid" || { echo "[!] easytier-core download failed"; return 1; }
+
   echo "[+] Bundle extracted to $outroot"
 }
 
@@ -460,6 +509,7 @@ populate_assets_netcore_mode() {
   fi
 
   download_geo_assets "$outroot" || echo "[!] Geo rules download failed (skipped)"
+  download_easytier "$outroot/bin/easytier" "$rid" || { echo "[!] easytier-core download failed"; return 1; }
 }
 
 stage_runtime_assets() {

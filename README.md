@@ -20,9 +20,16 @@ single-purpose build: it only handles `easytier://` nodes and runs them with
   renamed along with it, so this fork no longer tracks upstream v2rayN —
   UI changes are picked by hand when needed.
 
-`easytier-core` is not bundled yet: put the binary for your platform under
-`bin/easytier/` next to the app (the directory the GUI looks into for cores).
-TUN mode needs administrator/root rights, the same as with other cores.
+Releases ship with the official `easytier-core` binary for your platform
+under `bin/easytier/` (on Windows including `wintun.dll` and the WinDivert
+files TUN needs), and the GUI can update that core from upstream EasyTier
+releases too. If you use a custom easytier-core build, just replace the
+file in `bin/easytier/`.
+
+TUN mode needs administrator/root rights, the same as with other cores:
+run the app as administrator on Windows, and enter your password when the
+GUI asks on Linux/macOS. On macOS an unsigned download may need a
+right-click → Open on first launch.
 
 ## Download
 

@@ -726,6 +726,7 @@ public class Global
         { ECoreType.shadowquic, "spongebob888/shadowquic" },
         { ECoreType.mieru, "enfein/mieru" },
         { ECoreType.easyE, "QEStudio/easyE" },
+        { ECoreType.easytier, "EasyTier/EasyTier" },
     };
 
     public static readonly List<string> OtherGeoUrls =

@@ -8,7 +8,8 @@ param(
     [string]$WixVersion = '7.0.1',
     [string]$Output = 'dist',
     [string]$XrayRef,
-    [string]$SingBoxRef
+    [string]$SingBoxRef,
+    [string]$EasyTierRef
 )
 
 Set-StrictMode -Version Latest
@@ -506,8 +507,10 @@ $localePayloadXml = $localizedPayloads -join "`n"
 $script:Stage = 'Resolving official core releases'
 $xrayRelease = Get-OfficialRelease 'XTLS/Xray-core' $XrayRef
 $singRelease = Get-OfficialRelease 'SagerNet/sing-box' $SingBoxRef
+$easytierRelease = Get-OfficialRelease 'EasyTier/EasyTier' $EasyTierRef
 $singVersion = ([string]$singRelease.tag_name) -replace '^v', ''
-Write-Host "Official core releases: Xray $($xrayRelease.tag_name); sing-box $($singRelease.tag_name)"
+$easytierVersion = ([string]$easytierRelease.tag_name) -replace '^v', ''
+Write-Host "Official core releases: Xray $($xrayRelease.tag_name); sing-box $($singRelease.tag_name); easytier $($easytierRelease.tag_name)"
 
 $themePath = Join-Path $work 'easyE-theme.xml'
 [System.IO.File]::WriteAllText($themePath, $themeTemplate, [System.Text.UTF8Encoding]::new($false))
@@ -519,18 +522,21 @@ try {
     foreach ($arch in $arches) {
         $map = $archMap[$arch]
         $binSource = Join-Path $work "core-$arch"
-        $script:Stage = "Downloading $arch native Xray-core and sing-box from upstream GitHub Releases"
+        $script:Stage = "Downloading $arch native Xray-core, sing-box and easytier-core from upstream GitHub Releases"
         if (Test-Path -LiteralPath $binSource) { Remove-Item -LiteralPath $binSource -Recurse -Force }
         $xrayDest = Join-Path $binSource 'xray'
         $singDest = Join-Path $binSource 'sing_box'
-        New-Item -ItemType Directory -Force -Path $xrayDest, $singDest | Out-Null
+        $easytierDest = Join-Path $binSource 'easytier'
+        New-Item -ItemType Directory -Force -Path $xrayDest, $singDest, $easytierDest | Out-Null
         $coreScratch = Join-Path $work "downloads-$arch"
         if (Test-Path -LiteralPath $coreScratch) { Remove-Item -LiteralPath $coreScratch -Recurse -Force }
         $xrayAsset = @{ x86='Xray-windows-32.zip'; x64='Xray-windows-64.zip'; arm64='Xray-windows-arm64-v8a.zip' }[$arch]
         $singSuffix = @{ x86='386'; x64='amd64'; arm64='arm64' }[$arch]
         $singAsset = "sing-box-$singVersion-windows-$singSuffix.zip"
+        $easytierAsset = @{ x86="easytier-windows-i686-v$easytierVersion.zip"; x64="easytier-windows-x86_64-v$easytierVersion.zip"; arm64="easytier-windows-arm64-v$easytierVersion.zip" }[$arch]
         Download-OfficialCore $xrayRelease 'XTLS/Xray-core' $xrayAsset 'xray.exe' $xrayDest $map.Machine @('wintun.dll') (Join-Path $coreScratch 'xray')
         Download-OfficialCore $singRelease 'SagerNet/sing-box' $singAsset 'sing-box.exe' $singDest $map.Machine @('libcronet.dll') (Join-Path $coreScratch 'sing-box')
+        Download-OfficialCore $easytierRelease 'EasyTier/EasyTier' $easytierAsset 'easytier-core.exe' $easytierDest $map.Machine @('wintun.dll', 'Packet.dll', 'WinDivert64.sys', 'WinDivert32.sys') (Join-Path $coreScratch 'easytier')
         $script:Stage = "Downloading $arch rule databases (non-executable assets)"
         Download-RuleAssets $binSource
         $script:Stage = "Downloading $arch UWP loopback helper"
@@ -571,7 +577,7 @@ try {
             $binDest = Join-Path $out 'bin'
             New-Item -ItemType Directory -Force -Path $binDest | Out-Null
             Copy-Item -Path (Join-Path $binSource '*') -Destination $binDest -Recurse -Force
-            foreach ($core in @('xray/xray.exe', 'sing_box/sing-box.exe')) {
+            foreach ($core in @('xray/xray.exe', 'sing_box/sing-box.exe', 'easytier/easytier-core.exe')) {
                 $corePath = Join-Path $binDest $core
                 if (-not (Test-Path -LiteralPath $corePath)) { throw "Required native core missing: $corePath" }
                 Assert-Machine $corePath $map.Machine

@@ -242,6 +242,7 @@ public class UpdateService(DownloadService downloadService, Config config, Func<
                 case ECoreType.Xray:
                 case ECoreType.v2fly_v5:
                 case ECoreType.mihomo:
+                case ECoreType.easytier:
                     {
                         curVersion = await CoreInfoManager.Instance.RefreshCoreVersion(type, cancellationToken, throwOnError: checkOnly);
                         message = string.Format(ResUI.IsLatestCore, type, curVersion.ToStandardVersionString("v"));

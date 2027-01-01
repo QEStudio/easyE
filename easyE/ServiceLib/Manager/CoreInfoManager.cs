@@ -71,6 +71,7 @@ public sealed partial class CoreInfoManager
                 lst.Add(ECoreType.Xray);
                 lst.Add(ECoreType.mihomo);
                 lst.Add(ECoreType.sing_box);
+                lst.Add(ECoreType.easytier);
             }
         }
 
@@ -165,6 +166,7 @@ public sealed partial class CoreInfoManager
             ECoreType.Xray => true,
             ECoreType.mihomo => true,
             ECoreType.sing_box => true,
+            ECoreType.easytier => true,
             _ => false,
         };
     }
@@ -185,6 +187,7 @@ public sealed partial class CoreInfoManager
         var urlXray = GetCoreUrl(ECoreType.Xray);
         var urlMihomo = GetCoreUrl(ECoreType.mihomo);
         var urlSingbox = GetCoreUrl(ECoreType.sing_box);
+        var urlEasytier = GetCoreUrl(ECoreType.easytier);
 
         _coreInfo =
         [
@@ -327,6 +330,17 @@ public sealed partial class CoreInfoManager
                     CoreExes = ["easytier-core"],
                     Arguments = "-c {0}",
                     AbsolutePath = true,
+                    Url = urlEasytier,
+                    ReleaseApiUrl = urlEasytier.Replace(Global.GithubUrl, Global.GithubApiUrl),
+                    GitInfoRefsUrl = GetGitInfoRefsUrl(ECoreType.easytier),
+                    DownloadUrlWin64 = urlEasytier + "/download/{0}/easytier-windows-x86_64-{0}.zip",
+                    DownloadUrlWinArm64 = urlEasytier + "/download/{0}/easytier-windows-arm64-{0}.zip",
+                    DownloadUrlLinux64 = urlEasytier + "/download/{0}/easytier-linux-x86_64-{0}.zip",
+                    DownloadUrlLinuxArm64 = urlEasytier + "/download/{0}/easytier-linux-aarch64-{0}.zip",
+                    DownloadUrlLinuxRiscV64 = urlEasytier + "/download/{0}/easytier-linux-riscv64-{0}.zip",
+                    DownloadUrlLinuxLoong64 = urlEasytier + "/download/{0}/easytier-linux-loongarch64-{0}.zip",
+                    DownloadUrlOSX64 = urlEasytier + "/download/{0}/easytier-macos-x86_64-{0}.zip",
+                    DownloadUrlOSXArm64 = urlEasytier + "/download/{0}/easytier-macos-aarch64-{0}.zip",
                     Match = "easytier-core",
                     VersionArg = "--version",
                 },

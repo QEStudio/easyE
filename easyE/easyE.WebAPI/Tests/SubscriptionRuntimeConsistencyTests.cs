@@ -10,9 +10,9 @@ namespace easyE.WebAPI.Tests;
 [NotInParallel]
 public class SubscriptionRuntimeConsistencyTests
 {
-    private const string ActiveContent = "trojan://secret@127.0.0.1:443#active";
-    private const string ActiveChangedPortContent = "trojan://secret@127.0.0.1:8443#active";
-    private const string OtherContent = "trojan://secret2@127.0.0.2:9443#other";
+    private const string ActiveContent = "easytier://secret@127.0.0.1:443?name=easylan&address=10.144.144.2%2F24&hostname=active#active";
+    private const string ActiveChangedPortContent = "easytier://secret@127.0.0.1:8443?name=easylan&address=10.144.144.2%2F24&hostname=active#active";
+    private const string OtherContent = "easytier://secret2@127.0.0.2:9443?name=easylan&address=10.144.144.3%2F24&hostname=other#other";
 
     [Test]
     public async Task RefreshWithUnchangedNodeContentRepointsCoreToNewIndexId()
@@ -128,7 +128,7 @@ public class SubscriptionRuntimeConsistencyTests
         await harness.StartFakeCoreOnAsync(activeProfile.IndexId);
         harness.Core.ResetCounters();
 
-        var content = "trojan://secret3@127.0.0.3:10443#unrelated";
+        var content = "easytier://secret3@127.0.0.3:10443?name=easylan&address=10.144.144.4%2F24&hostname=unrelated#unrelated";
         var completed = await RunUpdateAsync(harness, otherSubId,
             (_, runMutation, token) => harness.RefreshSubscriptionWithAddBatchAsync(
                 otherSubId, content, runMutation, token));
@@ -444,7 +444,7 @@ public class SubscriptionRuntimeConsistencyTests
 
         var bothStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var startedCount = 0;
-        var updatedOtherContent = "trojan://secret4@127.0.0.4:11443#other-updated";
+        var updatedOtherContent = "easytier://secret4@127.0.0.4:11443?name=easylan&address=10.144.144.3%2F24&hostname=other#other-updated";
         harness.Runtime.TestHooks!.UpdateSubscriptions = async (subscriptionIds, runMutation, _) =>
         {
             if (Interlocked.Increment(ref startedCount) == 2)

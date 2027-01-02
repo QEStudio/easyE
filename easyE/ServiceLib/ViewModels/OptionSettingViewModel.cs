@@ -7,30 +7,6 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
     #region Core
 
     [Reactive] public partial int LocalPort { get; set; }
-    [Reactive] public partial bool SecondLocalPortEnabled { get; set; }
-    [Reactive] public partial bool UdpEnabled { get; set; }
-    [Reactive] public partial bool SniffingEnabled { get; set; }
-    public IList<string> DestOverride { get; set; }
-    [Reactive] public partial bool RouteOnly { get; set; }
-    [Reactive] public partial bool AllowLANConn { get; set; }
-    [Reactive] public partial bool NewPort4LAN { get; set; }
-    [Reactive] public partial string User { get; set; }
-    [Reactive] public partial string Pass { get; set; }
-    [Reactive] public partial bool LogEnabled { get; set; }
-    [Reactive] public partial string Loglevel { get; set; }
-    [Reactive] public partial string DefFingerprint { get; set; }
-    [Reactive] public partial string DefUserAgent { get; set; }
-    [Reactive] public partial string SendThrough { get; set; }
-    [Reactive] public partial string BindInterface { get; set; }
-    [Reactive] public partial bool EnableCacheFile4Sbox { get; set; }
-    [Reactive] public partial int? HyUpMbps { get; set; }
-    [Reactive] public partial int? HyDownMbps { get; set; }
-    [Reactive] public partial bool EnableFragment { get; set; }
-    [Reactive] public partial bool EnableFinalFragment { get; set; }
-    [Reactive] public partial string FragmentPackets { get; set; }
-    [Reactive] public partial string FragmentLengths { get; set; }
-    [Reactive] public partial string FragmentDelays { get; set; }
-    [Reactive] public partial string FragmentMaxSplit { get; set; }
 
     #endregion Core
 
@@ -46,15 +22,9 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
     [Reactive] public partial bool MacOSShowInDock { get; set; }
     [Reactive] public partial bool EnableDragDropSort { get; set; }
     [Reactive] public partial bool DoubleClick2Activate { get; set; }
-    [Reactive] public partial int AutoUpdateInterval { get; set; }
     [Reactive] public partial string CurrentFontFamily { get; set; }
     [Reactive] public partial bool EnableHWA { get; set; }
-    [Reactive] public partial string SubConvertUrl { get; set; }
     [Reactive] public partial int MainGirdOrientation { get; set; }
-    [Reactive] public partial string GeoFileSourceUrl { get; set; }
-    [Reactive] public partial string SrsFileSourceUrl { get; set; }
-    [Reactive] public partial string RoutingRulesSourceUrl { get; set; }
-    [Reactive] public partial string RootCertProvider { get; set; }
 
     #endregion UI
 
@@ -88,37 +58,6 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
 
     #endregion System proxy
 
-    #region Tun mode
-
-    [Reactive] public partial bool TunAutoRoute { get; set; }
-    [Reactive] public partial bool TunStrictRoute { get; set; }
-    [Reactive] public partial bool XrayRouteOnly { get; set; }
-    [Reactive] public partial int TunMtu { get; set; }
-    [Reactive] public partial bool TunEnableIPv6Address { get; set; }
-    [Reactive] public partial string TunIcmpRouting { get; set; }
-    [Reactive] public partial bool TunEnableLegacyProtect { get; set; }
-    [Reactive] public partial string TunDnsMode { get; set; }
-    [Reactive] public partial string TunRouteExcludeAddress { get; set; }
-    [Reactive] public partial string TunIPv4Address { get; set; }
-    [Reactive] public partial string TunIPv6Address { get; set; }
-    [Reactive] public partial bool TunEnableBridge { get; set; }
-
-    #endregion Tun mode
-
-    #region CoreType
-
-    [Reactive] public partial string CoreType1 { get; set; }
-    [Reactive] public partial string CoreType2 { get; set; }
-    [Reactive] public partial string CoreType3 { get; set; }
-    [Reactive] public partial string CoreType4 { get; set; }
-    [Reactive] public partial string CoreType5 { get; set; }
-    [Reactive] public partial string CoreType6 { get; set; }
-    [Reactive] public partial string CoreType7 { get; set; }
-    [Reactive] public partial string CoreType9 { get; set; }
-    [Reactive] public partial string CoreType14 { get; set; }
-
-    #endregion CoreType
-
     public ReactiveCommand<RxVoid, RxVoid> SaveCmd { get; }
 
     public OptionSettingViewModel()
@@ -143,30 +82,6 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
 
         var inbound = _config.Inbound.First();
         LocalPort = inbound.LocalPort;
-        SecondLocalPortEnabled = inbound.SecondLocalPortEnabled;
-        UdpEnabled = inbound.UdpEnabled;
-        SniffingEnabled = inbound.SniffingEnabled;
-        DestOverride = inbound.DestOverride ?? [];
-        RouteOnly = inbound.RouteOnly;
-        AllowLANConn = inbound.AllowLANConn;
-        NewPort4LAN = inbound.NewPort4LAN;
-        User = inbound.User;
-        Pass = inbound.Pass;
-        LogEnabled = _config.CoreBasicItem.LogEnabled;
-        Loglevel = _config.CoreBasicItem.Loglevel;
-        DefFingerprint = _config.CoreBasicItem.DefFingerprint;
-        DefUserAgent = _config.CoreBasicItem.DefUserAgent;
-        SendThrough = _config.CoreBasicItem.SendThrough ?? string.Empty;
-        BindInterface = _config.CoreBasicItem.BindInterface ?? string.Empty;
-        EnableCacheFile4Sbox = _config.CoreBasicItem.EnableCacheFile4Sbox;
-        HyUpMbps = _config.HysteriaItem.UpMbps;
-        HyDownMbps = _config.HysteriaItem.DownMbps;
-        EnableFragment = _config.CoreBasicItem.EnableFragment;
-        EnableFinalFragment = _config.CoreBasicItem.EnableFinalFragment;
-        FragmentPackets = _config.Fragment4RayItem?.Packets;
-        FragmentLengths = Utils.List2String(_config.Fragment4RayItem?.Lengths);
-        FragmentDelays = Utils.List2String(_config.Fragment4RayItem?.Delays);
-        FragmentMaxSplit = _config.Fragment4RayItem?.MaxSplit;
 
         #endregion Core
 
@@ -182,15 +97,9 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
         MacOSShowInDock = _config.UiItem.MacOSShowInDock;
         EnableDragDropSort = _config.UiItem.EnableDragDropSort;
         DoubleClick2Activate = _config.UiItem.DoubleClick2Activate;
-        AutoUpdateInterval = _config.RoutingBasicItem.AutoUpdateInterval;
         CurrentFontFamily = _config.UiItem.CurrentFontFamily;
         EnableHWA = _config.GuiItem.EnableHWA;
-        SubConvertUrl = _config.GuiItem.SubConvertUrl;
         MainGirdOrientation = (int)_config.UiItem.MainGirdOrientation;
-        GeoFileSourceUrl = _config.RoutingBasicItem.GeoSourceUrl;
-        SrsFileSourceUrl = _config.RoutingBasicItem.SrsSourceUrl;
-        RoutingRulesSourceUrl = _config.RoutingBasicItem.RouteRulesTemplateSourceUrl;
-        RootCertProvider = _config.GuiItem.RootCertProvider;
 
         #endregion UI
 
@@ -215,86 +124,6 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
 
         #endregion System proxy
 
-        #region Tun mode
-
-        TunAutoRoute = _config.TunModeItem.AutoRoute;
-        TunStrictRoute = _config.TunModeItem.StrictRoute;
-        XrayRouteOnly = _config.TunModeItem.XrayRouteOnly;
-        TunMtu = _config.TunModeItem.Mtu;
-        TunEnableIPv6Address = _config.TunModeItem.EnableIPv6Address;
-        TunIcmpRouting = _config.TunModeItem.IcmpRouting;
-        TunEnableLegacyProtect = _config.TunModeItem.EnableLegacyProtect;
-        TunDnsMode = _config.TunModeItem.DnsMode.NullIfEmpty() ?? Global.TunDnsModeDefault;
-        TunRouteExcludeAddress = Utils.List2String(_config.TunModeItem.RouteExcludeAddress, true);
-        TunIPv4Address = _config.TunModeItem.IPv4Address;
-        TunIPv6Address = _config.TunModeItem.IPv6Address;
-        TunEnableBridge = _config.TunModeItem.EnableBridge;
-
-        #endregion Tun mode
-
-        await InitCoreType();
-    }
-
-    private async Task InitCoreType()
-    {
-        _config.CoreTypeItem ??= [];
-
-        foreach (var it in Enum.GetValues<EConfigType>())
-        {
-            if (_config.CoreTypeItem.FindIndex(t => t.ConfigType == it) >= 0)
-            {
-                continue;
-            }
-
-            _config.CoreTypeItem.Add(new CoreTypeItem()
-            {
-                ConfigType = it,
-                CoreType = ECoreType.Xray
-            });
-        }
-        _config.CoreTypeItem.ForEach(it =>
-        {
-            var type = it.CoreType.ToString();
-            switch ((int)it.ConfigType)
-            {
-                case 1:
-                    CoreType1 = type;
-                    break;
-
-                case 2:
-                    CoreType2 = type;
-                    break;
-
-                case 3:
-                    CoreType3 = type;
-                    break;
-
-                case 4:
-                    CoreType4 = type;
-                    break;
-
-                case 5:
-                    CoreType5 = type;
-                    break;
-
-                case 6:
-                    CoreType6 = type;
-                    break;
-
-                case 7:
-                    CoreType7 = type;
-                    break;
-
-                case 9:
-                    CoreType9 = type;
-                    break;
-
-                case 14:
-                    CoreType14 = type;
-                    break;
-            }
-        });
-        await Task.CompletedTask;
     }
 
     private async Task SaveSettingAsync()
@@ -303,15 +132,6 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
            || LocalPort <= 0 || LocalPort >= Global.MaxPort)
         {
             NoticeManager.Instance.Enqueue(ResUI.FillLocalListeningPort);
-            return;
-        }
-        var fragmentLengths = Utils.String2List(FragmentLengths) ?? [];
-        var fragmentDelays = Utils.String2List(FragmentDelays) ?? [];
-        if (fragmentLengths.Any(item => !Utils.TryParseRange(item, 0, int.MaxValue, out _, out _))
-            || fragmentDelays.Any(item => !Utils.TryParseRange(item, 0, int.MaxValue, out _, out _))
-            || (FragmentMaxSplit.IsNotEmpty() && !Utils.TryParseMaxSplit(FragmentMaxSplit, 0, 10000, out _, out _)))
-        {
-            NoticeManager.Instance.Enqueue(ResUI.FillFragmentParameterError);
             return;
         }
         var needReboot = EnableStatistics != _config.GuiItem.EnableStatistics
@@ -323,36 +143,10 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
         //Core
         var inbound = _config.Inbound.First();
         inbound.LocalPort = LocalPort;
-        inbound.SecondLocalPortEnabled = SecondLocalPortEnabled;
-        inbound.UdpEnabled = UdpEnabled;
-        inbound.SniffingEnabled = SniffingEnabled;
-        inbound.DestOverride = DestOverride?.ToList();
-        inbound.RouteOnly = RouteOnly;
-        inbound.AllowLANConn = AllowLANConn;
-        inbound.NewPort4LAN = NewPort4LAN;
-        inbound.User = User;
-        inbound.Pass = Pass;
         if (_config.Inbound.Count > 1)
         {
             _config.Inbound.RemoveAt(1);
         }
-        _config.CoreBasicItem.LogEnabled = LogEnabled;
-        _config.CoreBasicItem.Loglevel = Loglevel;
-        _config.CoreBasicItem.DefFingerprint = DefFingerprint;
-        _config.CoreBasicItem.DefUserAgent = DefUserAgent;
-        _config.CoreBasicItem.SendThrough = SendThrough.TrimEx();
-        _config.CoreBasicItem.BindInterface = BindInterface.TrimEx();
-        _config.CoreBasicItem.EnableCacheFile4Sbox = EnableCacheFile4Sbox;
-        _config.HysteriaItem.UpMbps = HyUpMbps ?? 0;
-        _config.HysteriaItem.DownMbps = HyDownMbps ?? 0;
-        _config.CoreBasicItem.EnableFragment = EnableFragment;
-        _config.CoreBasicItem.EnableFinalFragment = EnableFinalFragment;
-        _config.Fragment4RayItem ??= new();
-        _config.Fragment4RayItem.Packets = FragmentPackets;
-        _config.Fragment4RayItem.Lengths = fragmentLengths;
-        _config.Fragment4RayItem.Delays = fragmentDelays;
-        _config.Fragment4RayItem.MaxSplit = FragmentMaxSplit;
-
         _config.GuiItem.AutoRun = AutoRun;
         _config.GuiItem.EnableStatistics = EnableStatistics;
         _config.GuiItem.DisplayRealTimeSpeed = DisplayRealTimeSpeed;
@@ -361,17 +155,11 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
         _config.UiItem.AutoHideStartup = AutoHideStartup;
         _config.UiItem.Hide2TrayWhenClose = Hide2TrayWhenClose;
         _config.UiItem.MacOSShowInDock = MacOSShowInDock;
-        _config.RoutingBasicItem.AutoUpdateInterval = AutoUpdateInterval;
         _config.UiItem.EnableDragDropSort = EnableDragDropSort;
         _config.UiItem.DoubleClick2Activate = DoubleClick2Activate;
         _config.UiItem.CurrentFontFamily = CurrentFontFamily;
         _config.GuiItem.EnableHWA = EnableHWA;
-        _config.GuiItem.SubConvertUrl = SubConvertUrl;
         _config.UiItem.MainGirdOrientation = (EGirdOrientation)MainGirdOrientation;
-        _config.RoutingBasicItem.GeoSourceUrl = GeoFileSourceUrl;
-        _config.RoutingBasicItem.SrsSourceUrl = SrsFileSourceUrl;
-        _config.RoutingBasicItem.RouteRulesTemplateSourceUrl = RoutingRulesSourceUrl;
-        _config.GuiItem.RootCertProvider = RootCertProvider;
 
         // SpeedTest
         _config.SpeedTestItem.SpeedTestTimeout = SpeedTestTimeout;
@@ -388,23 +176,6 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
         _config.SystemProxyItem.CustomSystemProxyPacPath = CustomSystemProxyPacPath;
         _config.SystemProxyItem.CustomSystemProxyScriptPath = CustomSystemProxyScriptPath;
 
-        //tun mode
-        _config.TunModeItem.AutoRoute = TunAutoRoute;
-        _config.TunModeItem.StrictRoute = TunStrictRoute;
-        _config.TunModeItem.XrayRouteOnly = XrayRouteOnly;
-        _config.TunModeItem.Mtu = TunMtu;
-        _config.TunModeItem.EnableIPv6Address = TunEnableIPv6Address;
-        _config.TunModeItem.IcmpRouting = TunIcmpRouting;
-        _config.TunModeItem.EnableLegacyProtect = TunEnableLegacyProtect;
-        _config.TunModeItem.DnsMode = TunDnsMode == Global.TunDnsModeDefault ? null : TunDnsMode;
-        _config.TunModeItem.RouteExcludeAddress = Utils.String2List(TunRouteExcludeAddress);
-        _config.TunModeItem.IPv4Address = TunIPv4Address;
-        _config.TunModeItem.IPv6Address = TunIPv6Address;
-        _config.TunModeItem.EnableBridge = TunEnableBridge;
-
-        //coreType
-        await SaveCoreType();
-
         if (await ConfigTextHandler.SaveConfig() == 0)
         {
             await AutoStartupHandler.UpdateTask(_config);
@@ -417,57 +188,5 @@ public partial class OptionSettingViewModel : MyReactiveObject, ICloseable
         {
             NoticeManager.Instance.Enqueue(ResUI.OperationFailed);
         }
-    }
-
-    private async Task SaveCoreType()
-    {
-        for (var k = 1; k <= _config.CoreTypeItem.Count; k++)
-        {
-            var item = _config.CoreTypeItem[k - 1];
-            var type = string.Empty;
-            switch ((int)item.ConfigType)
-            {
-                case 1:
-                    type = CoreType1;
-                    break;
-
-                case 2:
-                    type = CoreType2;
-                    break;
-
-                case 3:
-                    type = CoreType3;
-                    break;
-
-                case 4:
-                    type = CoreType4;
-                    break;
-
-                case 5:
-                    type = CoreType5;
-                    break;
-
-                case 6:
-                    type = CoreType6;
-                    break;
-
-                case 7:
-                    type = CoreType7;
-                    break;
-
-                case 9:
-                    type = CoreType9;
-                    break;
-
-                case 14:
-                    type = CoreType14;
-                    break;
-
-                default:
-                    continue;
-            }
-            item.CoreType = Enum.Parse<ECoreType>(type);
-        }
-        await Task.CompletedTask;
     }
 }

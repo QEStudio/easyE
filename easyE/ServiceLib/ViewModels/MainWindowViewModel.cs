@@ -597,10 +597,6 @@ public partial class MainWindowViewModel : MyReactiveObject
         if (ret == true)
         {
             await ConfigDbHandler.InitBuiltinRouting();
-            RxSchedulers.MainThreadScheduler.Schedule(async () =>
-            {
-                await StatusBarViewModel.RefreshRoutingsMenu();
-            });
             await Reload();
         }
     }
@@ -776,10 +772,6 @@ public partial class MainWindowViewModel : MyReactiveObject
     {
         await ConfigDbHandler.ApplyRegionalPreset(type);
         await ConfigDbHandler.InitRouting();
-        RxSchedulers.MainThreadScheduler.Schedule(async () =>
-        {
-            await StatusBarViewModel.RefreshRoutingsMenu();
-        });
 
         await ConfigTextHandler.SaveConfig();
         using var downloadService = await DownloadService.CreateDownloadServiceWithCheck();

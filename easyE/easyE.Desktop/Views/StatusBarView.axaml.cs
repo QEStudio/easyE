@@ -27,9 +27,6 @@ public partial class StatusBarView : ReactiveUserControl<StatusBarViewModel>
             this.OneWayBind(ViewModel, vm => vm.SpeedDirectDisplay, v => v.txtSpeedDirectDisplay.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.EnableTun, v => v.togEnableTun.IsChecked).DisposeWith(disposables);
 
-            this.Bind(ViewModel, vm => vm.SystemProxySelected, v => v.cmbSystemProxy.SelectedIndex).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedRouting, v => v.cmbRoutings2.SelectedItem).DisposeWith(disposables);
-
             ViewModel.SetClipboardDataInteraction.RegisterHandler(async interaction =>
             {
                 var strData = interaction.Input;
@@ -52,10 +49,6 @@ public partial class StatusBarView : ReactiveUserControl<StatusBarViewModel>
 
         //spEnableTun.IsVisible = (Utils.IsWindows() || AppHandler.Instance.IsAdministrator);
 
-        if (Utils.IsNonWindows() && cmbSystemProxy.Items.IsReadOnly == false)
-        {
-            cmbSystemProxy.Items.RemoveAt(cmbSystemProxy.Items.Count - 1);
-        }
 
         // Because this view has not yet been initialized when DispatcherRefreshIconInteraction is first called.
         RefreshIcon();

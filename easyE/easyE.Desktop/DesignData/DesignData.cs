@@ -78,8 +78,6 @@ public static class DesignData
         vm.RunningInfoDisplay = "easyE Design Mode";
         vm.SpeedProxyDisplay = "↑ 1.2 MB/s";
         vm.SpeedDirectDisplay = "↓ 5.6 MB/s";
-        vm.RoutingItems.Add(new RoutingItem { Remarks = "Default Routing" });
-        vm.RoutingItems.Add(new RoutingItem { Remarks = "Global" });
         return vm;
     }
 

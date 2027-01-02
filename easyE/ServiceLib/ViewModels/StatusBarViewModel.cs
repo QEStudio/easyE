@@ -15,15 +15,6 @@ public partial class StatusBarViewModel : MyReactiveObject
     public EventChannel<RxVoid> AddServerViaScanRequested { get; } = new();
     public EventChannel<RxVoid> AddServerViaClipboardRequested { get; } = new();
 
-    #region ObservableCollection
-
-    public BulkObservableCollection<RoutingItem> RoutingItems { get; } = [];
-
-    [Reactive]
-    public partial RoutingItem SelectedRouting { get; set; }
-
-    #endregion ObservableCollection
-
     public ReactiveCommand<RxVoid, RxVoid> AddServerViaClipboardCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddServerViaScanCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> SubUpdateCmd { get; }
@@ -51,9 +42,6 @@ public partial class StatusBarViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> SystemProxySetCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> SystemProxyNothingCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> SystemProxyPacCmd { get; }
-
-    [Reactive]
-    public partial int SystemProxySelected { get; set; }
 
     [Reactive]
     public partial bool BlSystemProxyPacVisible { get; set; }
@@ -94,7 +82,6 @@ public partial class StatusBarViewModel : MyReactiveObject
     public StatusBarViewModel()
     {
         _config = ConfigTextHandler.Config;
-        SelectedRouting = new();
         RunningServerToolTipText = GetRunningServerToolTipText("-");
         BlSystemProxyPacVisible = Utils.IsWindows();
         BlIsNonWindows = Utils.IsNonWindows();
@@ -109,15 +96,6 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
 
         #region WhenAnyValue && ReactiveCommand
-
-        this.WhenAnyValue(x => x.SelectedRouting)
-            .Where(y => y != null && !y.Remarks.IsNullOrEmpty())
-            .SubscribeAsync(async _ => await RoutingSelectedChangedAsync());
-
-        SystemProxySelected = (int)_config.SystemProxyItem.SysProxyType;
-        this.WhenAnyValue(x => x.SystemProxySelected)
-            .Where(y => y >= 0)
-            .SubscribeAsync(async _ => await DoSystemProxySelected());
 
         this.WhenAnyValue(x => x.EnableTun)
             .SubscribeAsync(async _ => await DoEnableTun());
@@ -200,7 +178,6 @@ public partial class StatusBarViewModel : MyReactiveObject
     private async Task Init()
     {
         await ConfigDbHandler.InitBuiltinRouting();
-        await RefreshRoutingsMenu();
         await InboundDisplayStatus();
         // The view refreshes its icon on initialization; interaction handlers are not registered yet.
         await ChangeSystemProxyAsync(_config.SystemProxyItem.SysProxyType, false);
@@ -327,7 +304,6 @@ public partial class StatusBarViewModel : MyReactiveObject
         await ChangeSystemProxyAsync(type, true);
         NoticeManager.Instance.SendMessageEx($"{ResUI.TipChangeSystemProxy} - {_config.SystemProxyItem.SysProxyType}");
 
-        SystemProxySelected = (int)_config.SystemProxyItem.SysProxyType;
         await ConfigTextHandler.SaveConfig();
     }
 
@@ -344,45 +320,6 @@ public partial class StatusBarViewModel : MyReactiveObject
         {
             await DispatcherRefreshIconInteraction.HandleSafe(RxVoid.Default);
         }
-    }
-
-    public async Task RefreshRoutingsMenu()
-    {
-        var routings = await ConfigDbQuery.RoutingItems();
-
-        RoutingItems.ReplaceRange(routings);
-
-        SelectedRouting = routings.FirstOrDefault(t => t.IsActive == true);
-    }
-
-    private async Task RoutingSelectedChangedAsync()
-    {
-        if (SelectedRouting == null)
-        {
-            return;
-        }
-
-        var item = await ConfigDbQuery.GetRoutingItem(SelectedRouting?.Id);
-        if (item is null)
-        {
-            return;
-        }
-
-        if (await ConfigDbHandler.SetDefaultRouting(item) == 0)
-        {
-            NoticeManager.Instance.SendMessageEx(ResUI.TipChangeRouting);
-            ReloadRequested.Publish();
-            await DispatcherRefreshIconInteraction.HandleSafe(RxVoid.Default);
-        }
-    }
-
-    private async Task DoSystemProxySelected()
-    {
-        if (_config.SystemProxyItem.SysProxyType == (ESysProxyType)SystemProxySelected)
-        {
-            return;
-        }
-        await SetListenerType((ESysProxyType)SystemProxySelected);
     }
 
     private async Task DoEnableTun()

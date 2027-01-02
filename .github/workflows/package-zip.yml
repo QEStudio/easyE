@@ -82,11 +82,7 @@ jobs:
         name: ${{ steps.package-vars.outputs.build_artifact_name }}
         path: ${{ steps.package-vars.outputs.package_dir }}
 
-    - name: Get v2rayN-core-bin
-      run: |
-        wget -nv -O "${{ steps.package-vars.outputs.package_file }}" "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-$Target-$Arch.zip"
-
-    - name: Add easytier-core to core bundle
+    - name: Add easytier-core to package
       shell: bash
       run: |
         set -euo pipefail
@@ -105,19 +101,25 @@ jobs:
         fi
         ET_TMP="$(mktemp -d)"
         wget -nv -O "$ET_TMP/easytier.zip" "https://github.com/QEStudio/EasyTier/releases/download/v${ET_VER}/${ET_ASSET}-v${ET_VER}.zip"
-        python3 - "${{ steps.package-vars.outputs.package_file }}" "$ET_TMP/easytier.zip" "$ET_ASSET" <<'PY'
-        import sys, zipfile
-        bundle, etzip, asset = sys.argv[1:4]
+        PKG_DIR="${{ steps.package-vars.outputs.package_dir }}"
+        mkdir -p "$PKG_DIR/bin/easytier"
+        python3 - "$ET_TMP/easytier.zip" "$ET_ASSET" "$PKG_DIR/bin/easytier" <<'PY'
+        import sys, zipfile, pathlib
+        etzip, asset, outdir = sys.argv[1:4]
         exe = "easytier-core.exe" if "windows-" in asset else "easytier-core"
         extra = {"wintun.dll", "Packet.dll", "WinDivert.dll", "WinDivert64.sys", "WinDivert32.sys"}
-        with zipfile.ZipFile(bundle) as z:
-            top = z.namelist()[0].split("/")[0]
-        with zipfile.ZipFile(etzip) as zin, zipfile.ZipFile(bundle, "a", zipfile.ZIP_DEFLATED) as zout:
+        out = pathlib.Path(outdir)
+        with zipfile.ZipFile(etzip) as zin:
             for name in zin.namelist():
                 base = name.rsplit("/", 1)[-1]
                 if base == exe or ("windows-" in asset and base in extra):
-                    zout.writestr(f"{top}/bin/easytier/{base}", zin.read(name))
+                    target = out / base
+                    target.write_bytes(zin.read(name))
+                    mode = zin.getinfo(name).external_attr >> 16
+                    if mode:
+                        target.chmod(mode & 0o777)
         PY
+        chmod +x "$PKG_DIR/bin/easytier/"* || true
         rm -rf "$ET_TMP"
 
     - name: Package zip archive

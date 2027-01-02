@@ -307,6 +307,15 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
 
                 break;
 
+            case EConfigType.EasyTier:
+                // EasyTier nodes dial out to the hub over UDP; transport/TLS/finalmask
+                // sections (v2ray-style stream settings) do not apply.
+                sepa2.IsVisible = false;
+                gridTransport.IsVisible = false;
+                gridTls.IsVisible = false;
+                gridFinalmask.IsVisible = false;
+                break;
+
             case EConfigType.Anytls:
                 gridAnytls.IsVisible = true;
                 sepa2.IsVisible = false;

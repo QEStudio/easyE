@@ -221,7 +221,12 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             {
                 try
                 {
-                    var responseTime = await GetTcpingTime(item.Address, item.Port, innerCt);
+                    // The EasyTier hub listens on UDP (TCP on that port belongs to the
+                    // panel), so a TCP connect measures the wrong thing; measure the
+                    // real tunnel through the local proxy instead.
+                    var responseTime = item.ConfigType == EConfigType.EasyTier
+                        ? await ServiceLib.Handler.ConnectionHandler.GetRealPingTime(true, innerCt)
+                        : await GetTcpingTime(item.Address, item.Port, innerCt);
 
                     ProfileExManager.Instance.SetTestDelay(item.IndexId, responseTime);
                     await UpdateFunc(item.IndexId, responseTime.ToString());

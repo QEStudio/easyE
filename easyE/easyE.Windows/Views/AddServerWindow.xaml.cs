@@ -308,6 +308,13 @@ public partial class AddServerWindow
 
                 break;
 
+            case EConfigType.EasyTier:
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridFinalmask.Visibility = Visibility.Collapsed;
+                break;
+
             case EConfigType.Anytls:
                 gridAnytls.Visibility = Visibility.Visible;
                 sepa2.Visibility = Visibility.Collapsed;

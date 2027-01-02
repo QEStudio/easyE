@@ -45,6 +45,7 @@ public class EasytierCoreConfigTests
         await toml.Contains("network_secret = \"testsecret123\"").Should().BeTrue();
         await toml.Contains("uri = \"udp://203.0.113.9:11010\"").Should().BeTrue();
         await toml.Contains("ipv4 = \"10.144.144.3/24\"").Should().BeTrue();
+        await toml.Contains("listeners = []").Should().BeTrue();
         await toml.Contains("hostname = \"player\"").Should().BeTrue();
         // DMP device mode: per-device secret proof needs the Noise secure handshake on.
         await toml.Contains("[secure_mode]").Should().BeTrue();

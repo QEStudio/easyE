@@ -49,6 +49,9 @@ public class CoreConfigEasytierService(CoreConfigContext context)
             var sb = new StringBuilder();
             sb.AppendLine($"hostname = {TomlString(hostname)}");
             sb.AppendLine($"ipv4 = {TomlString(ifaceAddress)}");
+            // Client nodes only dial out to the hub; inbound listeners are unnecessary
+            // and collide with any other easytier-core on the machine (default port 11010).
+            sb.AppendLine("listeners = []");
             sb.AppendLine();
             sb.AppendLine("[network_identity]");
             sb.AppendLine($"network_name = {TomlString(networkName)}");

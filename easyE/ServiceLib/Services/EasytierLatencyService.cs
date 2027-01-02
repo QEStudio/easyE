@@ -53,10 +53,15 @@ public static class EasytierLatencyService
     /// </summary>
     public static async Task<int> GetHubLatencyMsAsync(string? rpcPortal, CancellationToken ct = default)
     {
+        return ParseHubLatencyMs(await RunPeerListJsonAsync(rpcPortal, ct));
+    }
+
+    private static async Task<string?> RunPeerListJsonAsync(string? rpcPortal, CancellationToken ct)
+    {
         var cli = GetCliPath();
         if (cli.IsNullOrEmpty())
         {
-            return -1;
+            return null;
         }
         Process? proc = null;
         try
@@ -78,13 +83,13 @@ public static class EasytierLatencyService
             proc = Process.Start(psi);
             if (proc is null)
             {
-                return -1;
+                return null;
             }
             using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
             var stdout = await proc.StandardOutput.ReadToEndAsync(linkedCts.Token);
             await proc.WaitForExitAsync(linkedCts.Token);
-            return ParseHubLatencyMs(stdout);
+            return stdout;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -93,7 +98,7 @@ public static class EasytierLatencyService
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
-            return -1;
+            return null;
         }
         finally
         {
@@ -121,6 +126,125 @@ public static class EasytierLatencyService
             }
         }
         return -1;
+    }
+
+    /// <summary>
+    /// Cumulative tunnel byte counters (received from / sent to the hub peer)
+    /// from `peer list`. Returns (-1,-1) when no peer is measurable.
+    /// </summary>
+    public static async Task<(long Rx, long Tx)> GetHubTrafficAsync(string? rpcPortal, CancellationToken ct = default)
+    {
+        return ParseHubTraffic(await RunPeerListJsonAsync(rpcPortal, ct));
+    }
+
+    public static (long Rx, long Tx) ParseHubTraffic(string? json)
+    {
+        if (json.IsNullOrEmpty())
+        {
+            return (-1, -1);
+        }
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array)
+            {
+                return (-1, -1);
+            }
+            (long Rx, long Tx)? hub = null;
+            (long Rx, long Tx)? first = null;
+            foreach (var peer in doc.RootElement.EnumerateArray())
+            {
+                var cost = peer.TryGetProperty("cost", out var costEl) ? costEl.GetString() : null;
+                if (string.Equals(cost, "Local", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                var rx = peer.TryGetProperty("rx_bytes", out var rxEl) ? ParseHumanBytes(rxEl) : -1;
+                var tx = peer.TryGetProperty("tx_bytes", out var txEl) ? ParseHumanBytes(txEl) : -1;
+                if (rx < 0 || tx < 0)
+                {
+                    continue;
+                }
+                first ??= (rx, tx);
+                var hostname = peer.TryGetProperty("hostname", out var hostEl) ? hostEl.GetString() : null;
+                if (string.Equals(hostname, "easytier-server", StringComparison.OrdinalIgnoreCase))
+                {
+                    hub = (rx, tx);
+                }
+            }
+            return hub ?? first ?? (-1, -1);
+        }
+        catch
+        {
+            return (-1, -1);
+        }
+    }
+
+    /// <summary>
+    /// easytier-cli renders byte counters humanized, e.g. "1.88 kB", "512 B",
+    /// "2.3 MB" ("-" when unknown). Returns -1 for unparsable values.
+    /// </summary>
+    public static long ParseHumanBytes(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Number)
+        {
+            return element.TryGetInt64(out var n) ? n : (long)element.GetDouble();
+        }
+        return ParseHumanBytes(element.ValueKind == JsonValueKind.String ? element.GetString() : null);
+    }
+
+    public static long ParseHumanBytes(string? value)
+    {
+        if (value.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        var s = value.TrimEx();
+        if (s == "-")
+        {
+            return -1;
+        }
+        var i = 0;
+        while (i < s.Length && (char.IsDigit(s[i]) || s[i] == '.'))
+        {
+            i++;
+        }
+        if (i == 0 || !double.TryParse(s[..i], out var num))
+        {
+            return -1;
+        }
+        var unit = s[i..].TrimEx().ToLowerInvariant();
+        var multiplier = unit switch
+        {
+            "" or "b" => 1d,
+            "kb" or "k" or "kib" => 1024d,
+            "mb" or "m" or "mib" => 1024d * 1024,
+            "gb" or "g" or "gib" => 1024d * 1024 * 1024,
+            "tb" or "t" or "tib" => 1024d * 1024 * 1024 * 1024,
+            _ => -1d,
+        };
+        return multiplier < 0 ? -1 : (long)(num * multiplier);
+    }
+
+    /// <summary>
+    /// The node's virtual (tunnel) IPv4 without prefix, for display in the
+    /// IP info column. Empty when the node has no interface address.
+    /// </summary>
+    public static string GetVirtualIp(ProfileItem? item)
+    {
+        try
+        {
+            var addr = item?.GetProtocolExtra()?.EtInterfaceAddress?.TrimEx();
+            if (addr.IsNullOrEmpty())
+            {
+                return string.Empty;
+            }
+            return addr.Split('/')[0].TrimEx();
+        }
+        catch
+        {
+            return string.Empty;
+        }
     }
 
     /// <summary>

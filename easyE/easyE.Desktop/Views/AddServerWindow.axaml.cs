@@ -135,6 +135,7 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
                             this.Bind(ViewModel, vm => vm.EtDisableP2p, v => v.togEtDisableP2p.IsChecked).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.EtLatencyFirst, v => v.togEtLatencyFirst.IsChecked).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.EtMtu, v => v.txtEtMtu.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtServerInfo, v => v.blkEtServerInfo.Text).DisposeWith(currentTypeDisposables);
                             break;
 
                         case EConfigType.Anytls:

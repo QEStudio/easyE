@@ -30,6 +30,11 @@ public record ProtocolExtraItem
     public bool EtDisableP2p { get; init; }
     public bool EtLatencyFirst { get; init; }
     public int? EtMtu { get; init; }
+    // server-side info carried by the subscription (share URI hub=/tcp=/udp=),
+    // display-only in the node editor: which ports the hub allows this device to use
+    public string? EtHubVirtualIP { get; init; }
+    public string? EtTcpPorts { get; init; }
+    public string? EtUdpPorts { get; init; }
 
     // wireguard
     public string? WgPublicKey { get; init; }

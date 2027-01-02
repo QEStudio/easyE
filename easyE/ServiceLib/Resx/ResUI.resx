@@ -1110,6 +1110,9 @@
   <data name="TbEtLatencyFirst" xml:space="preserve">
     <value>Latency first</value>
   </data>
+  <data name="TbEtPortForwards" xml:space="preserve">
+    <value>Server ports (from subscription)</value>
+  </data>
   <data name="TbSettingsEnableIPv6Address" xml:space="preserve">
     <value>Enable IPv6 Address</value>
   </data>

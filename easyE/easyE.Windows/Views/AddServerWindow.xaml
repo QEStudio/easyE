@@ -751,6 +751,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="220" />
@@ -869,6 +870,18 @@
                             Margin="{StaticResource Margin4}"
                             materialDesign:HintAssist.Hint="1400"
                             Style="{StaticResource DefTextBox}" />
+
+                        <TextBlock
+                            Grid.Row="8"
+                            Grid.Column="0"
+                            Style="{StaticResource FormLabel}"
+                            Text="{x:Static resx:ResUI.TbEtPortForwards}" />
+                        <TextBlock
+                            x:Name="blkEtServerInfo"
+                            Grid.Row="8"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            TextWrapping="Wrap" />
                     </Grid>
 
                     <Grid

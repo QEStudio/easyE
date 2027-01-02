@@ -93,6 +93,11 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     [Reactive]
     public partial string EtMtu { get; set; } = string.Empty;
 
+    // Read-only summary of the server-side info carried by the subscription
+    // (hub virtual IP + allowed TCP/UDP ports), shown at the dialog bottom.
+    [Reactive]
+    public partial string EtServerInfo { get; set; } = string.Empty;
+
     [Reactive]
     public partial bool Uot { get; set; }
 
@@ -484,6 +489,10 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         EtDisableP2p = protocolExtra.EtDisableP2p;
         EtLatencyFirst = protocolExtra.EtLatencyFirst;
         EtMtu = protocolExtra.EtMtu?.ToString() ?? string.Empty;
+        EtServerInfo = string.Join("\n",
+            $"Hub: {(protocolExtra.EtHubVirtualIP.IsNotEmpty() ? protocolExtra.EtHubVirtualIP : "-")}",
+            $"TCP: {(protocolExtra.EtTcpPorts.IsNotEmpty() ? protocolExtra.EtTcpPorts : "-")}",
+            $"UDP: {(protocolExtra.EtUdpPorts.IsNotEmpty() ? protocolExtra.EtUdpPorts : "-")}");
         Uot = protocolExtra.Uot ?? false;
         CongestionControl = protocolExtra.CongestionControl ?? string.Empty;
         InsecureConcurrency = protocolExtra.InsecureConcurrency > 0 ? protocolExtra.InsecureConcurrency : null;

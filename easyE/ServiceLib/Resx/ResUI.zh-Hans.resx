@@ -1107,6 +1107,9 @@
   <data name="TbEtLatencyFirst" xml:space="preserve">
     <value>延迟优先</value>
   </data>
+  <data name="TbEtPortForwards" xml:space="preserve">
+    <value>服务器可访问端口</value>
+  </data>
   <data name="TbSettingsEnableIPv6Address" xml:space="preserve">
     <value>启用 IPv6</value>
   </data>

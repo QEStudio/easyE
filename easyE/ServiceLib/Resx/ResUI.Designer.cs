@@ -3979,6 +3979,15 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Port forwards (one per line) 的本地化字符串。
+        /// </summary>
+        public static string TbEtPortForwards {
+            get {
+                return ResourceManager.GetString("TbEtPortForwards", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Transport protocol(network) 的本地化字符串。
         /// </summary>
         public static string TbNetwork {

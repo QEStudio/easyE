@@ -259,7 +259,21 @@ public partial class StatusBarViewModel : MyReactiveObject
 
         await TestServerAvailabilitySub(ResUI.Speedtesting);
 
-        var result = await Task.Run(ConnectionHandler.RunAvailabilityCheck);
+        AvailabilityCheckResult result;
+        if (item.ConfigType == EConfigType.EasyTier)
+        {
+            // For EasyTier the meaningful figures are the tunnel RTT to the hub
+            // and this node's virtual IP; an HTTP probe through the local port
+            // would just measure the direct internet path (and report the
+            // egress public IP instead of the tunnel address).
+            var time = await EasytierLatencyService.GetHubLatencyWithRetryAsync(null, 3, 500);
+            var virtualIp = EasytierLatencyService.GetVirtualIp(item);
+            result = new AvailabilityCheckResult(time, virtualIp.IsNotEmpty() ? virtualIp : Global.None);
+        }
+        else
+        {
+            result = await Task.Run(ConnectionHandler.RunAvailabilityCheck);
+        }
         var msg = string.Format(ResUI.TestMeOutput, result.Time, result.Ip);
 
         var ip = result.GetValidIp();

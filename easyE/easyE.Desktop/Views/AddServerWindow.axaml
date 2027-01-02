@@ -581,7 +581,7 @@
                         Grid.Row="2"
                         ColumnDefinitions="220,*"
                         IsVisible="False"
-                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
 
                         <TextBlock
                             Grid.Row="0"
@@ -674,6 +674,18 @@
                             Grid.Column="1"
                             Margin="{StaticResource Margin4}"
                             PlaceholderText="1400" />
+
+                        <TextBlock
+                            Grid.Row="8"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbEtPortForwards}" />
+                        <TextBlock
+                            x:Name="blkEtServerInfo"
+                            Grid.Row="8"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            TextWrapping="Wrap" />
                     </Grid>
                     <Grid
                         x:Name="gridAnytls"

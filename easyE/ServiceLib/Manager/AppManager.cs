@@ -43,6 +43,7 @@ public sealed class AppManager
         {
             case ECoreType.Xray when RunningCoreType is ECoreType.Xray or ECoreType.v2fly or ECoreType.v2fly_v5:
             case ECoreType.sing_box when RunningCoreType is ECoreType.sing_box or ECoreType.mihomo:
+            case ECoreType.easytier when RunningCoreType is ECoreType.easytier:
                 return true;
 
             default:

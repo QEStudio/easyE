@@ -12,6 +12,7 @@ public class StatisticsManager
 
     private StatisticsXrayService? _statisticsXray;
     private StatisticsSingboxService? _statisticsSingbox;
+    private StatisticsEasytierService? _statisticsEasytier;
     private static readonly string _tag = "StatisticsHandler";
     public List<ServerStatItem> ServerStat => _lstServerStat;
 
@@ -25,6 +26,7 @@ public class StatisticsManager
 
             _statisticsXray = new StatisticsXrayService(config, UpdateServerStatHandler);
             _statisticsSingbox = new StatisticsSingboxService(config, UpdateServerStatHandler);
+            _statisticsEasytier = new StatisticsEasytierService(config, UpdateServerStatHandler);
         }
     }
 
@@ -34,6 +36,7 @@ public class StatisticsManager
         {
             _statisticsXray?.Close();
             _statisticsSingbox?.Close();
+            _statisticsEasytier?.Close();
         }
         catch (Exception ex)
         {

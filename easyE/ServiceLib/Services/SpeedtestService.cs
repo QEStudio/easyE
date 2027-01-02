@@ -581,13 +581,24 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
             if (!_config.UiItem.HideColumnIpInfo && responseTime > 0)
             {
-                using var downloadHandle = new DownloadService
+                string? ipStr;
+                if (it.ConfigType == EConfigType.EasyTier)
                 {
-                    Handler = handler,
-                    DisposeHandler = false,
-                };
-                var ipInfo = await ConnectionHandler.GetIPInfo(downloadHandle, ct);
-                var ipStr = ipInfo?.ToString() ?? Global.None;
+                    // Show the tunnel virtual IP instead of the public egress IP
+                    // an ip-api query through the socks5 portal would report.
+                    var virtualIp = EasytierLatencyService.GetVirtualIp(it.Profile);
+                    ipStr = virtualIp.IsNotEmpty() ? virtualIp : Global.None;
+                }
+                else
+                {
+                    using var downloadHandle = new DownloadService
+                    {
+                        Handler = handler,
+                        DisposeHandler = false,
+                    };
+                    var ipInfo = await ConnectionHandler.GetIPInfo(downloadHandle, ct);
+                    ipStr = ipInfo?.ToString() ?? Global.None;
+                }
                 ProfileExManager.Instance.SetTestIpInfo(it.IndexId, ipStr);
                 await UpdateIpInfoFunc(it.IndexId, ipStr);
             }

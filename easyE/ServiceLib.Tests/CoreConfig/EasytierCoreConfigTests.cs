@@ -97,4 +97,14 @@ public class EasytierCoreConfigTests
         await result.Success.Should().BeTrue();
         await toml.Contains("enable_exit_node = true").Should().BeTrue();
     }
+
+    [Test]
+    public async Task GenerateClientConfig_TunEnabled_ShouldBindDevice()
+    {
+        var result = Generate(true);
+        var toml = result.Data?.ToString() ?? string.Empty;
+
+        await result.Success.Should().BeTrue();
+        await toml.Contains("bind_device = true").Should().BeTrue();
+    }
 }

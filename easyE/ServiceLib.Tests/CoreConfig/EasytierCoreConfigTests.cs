@@ -77,4 +77,23 @@ public class EasytierCoreConfigTests
 
         await result.Success.Should().BeFalse();
     }
+
+    [Test]
+    public async Task GenerateClientConfig_ExitNode_ShouldEnableExitNode()
+    {
+        var node = CreateEasytierNode();
+        node.SetProtocolExtra(node.GetProtocolExtra() with { EtExitNode = true });
+        var context = new CoreConfigContext
+        {
+            Node = node,
+            RunCoreType = ECoreType.easytier,
+            IsTunEnabled = true,
+        };
+
+        var result = new CoreConfigEasytierService(context).GenerateClientConfigContent();
+        var toml = result.Data?.ToString() ?? string.Empty;
+
+        await result.Success.Should().BeTrue();
+        await toml.Contains("enable_exit_node = true").Should().BeTrue();
+    }
 }

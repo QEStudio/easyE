@@ -60,6 +60,11 @@ public class CoreConfigEasytierService(CoreConfigContext context)
             sb.AppendLine("[flags]");
             sb.AppendLine($"no_tun = {(context.IsTunEnabled ? "false" : "true")}");
             sb.AppendLine("bind_device = false");
+            // Proxy-group nodes double as the hub's exit node for server downloads.
+            if (extra.EtExitNode)
+            {
+                sb.AppendLine("enable_exit_node = true");
+            }
             // DMP device mode: the hub roster authenticates us by this node's own
             // per-device secret (Password) over the Noise handshake, so secure_mode
             // must be on (stock easytier would use the legacy plain handshake).

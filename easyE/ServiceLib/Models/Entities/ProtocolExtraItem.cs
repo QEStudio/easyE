@@ -25,6 +25,8 @@ public record ProtocolExtraItem
     public string? EtNetworkName { get; init; }
     public string? EtInterfaceAddress { get; init; }
     public string? EtHostname { get; init; }
+    // proxy group: act as exit node for the hub's server-side downloads (share URI exit=1)
+    public bool EtExitNode { get; init; }
 
     // wireguard
     public string? WgPublicKey { get; init; }

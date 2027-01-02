@@ -50,6 +50,7 @@ public class EasytierFmt : BaseFmt
             EtNetworkName = GetQueryDecoded(query, "name"),
             EtInterfaceAddress = ifaceAddress,
             EtHostname = GetQueryDecoded(query, "hostname"),
+            EtExitNode = GetQueryDecoded(query, "exit") == "1",
         });
 
         if (item.Password.IsNullOrEmpty() || item.Address.IsNullOrEmpty())
@@ -87,6 +88,10 @@ public class EasytierFmt : BaseFmt
         if (!protoExtra.EtHostname.IsNullOrEmpty())
         {
             dicQuery.Add("hostname", Utils.UrlEncode(protoExtra.EtHostname));
+        }
+        if (protoExtra.EtExitNode)
+        {
+            dicQuery.Add("exit", "1");
         }
         return ToUri(EConfigType.EasyTier, item.Address, item.Port, item.Password, dicQuery, remark);
     }

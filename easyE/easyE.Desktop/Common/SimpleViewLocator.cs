@@ -19,17 +19,12 @@ public class SimpleViewLocator : IDataTemplate
         RegisterViewFactory<CheckUpdateViewModel, CheckUpdateView>();
         RegisterViewFactory<ClashConnectionsViewModel, ClashConnectionsView>();
         RegisterViewFactory<ClashProxiesViewModel, ClashProxiesView>();
-        RegisterViewFactory<DNSSettingViewModel, DNSSettingWindow>();
-        RegisterViewFactory<FullConfigTemplateViewModel, FullConfigTemplateWindow>();
         RegisterViewFactory<GlobalHotkeySettingViewModel, GlobalHotkeySettingWindow>();
         RegisterViewFactory<MainWindowViewModel, MainWindow>();
         RegisterViewFactory<MsgViewModel, MsgView>();
         RegisterViewFactory<OptionSettingViewModel, OptionSettingWindow>();
         RegisterViewFactory<ProfilesSelectViewModel, ProfilesSelectWindow>();
         RegisterViewFactory<ProfilesViewModel, ProfilesView>();
-        RegisterViewFactory<RoutingRuleDetailsViewModel, RoutingRuleDetailsWindow>();
-        RegisterViewFactory<RoutingRuleSettingViewModel, RoutingRuleSettingWindow>();
-        RegisterViewFactory<RoutingSettingViewModel, RoutingSettingWindow>();
         RegisterViewFactory<StatusBarViewModel, StatusBarView>();
         RegisterViewFactory<SubEditViewModel, SubEditWindow>();
         RegisterViewFactory<SubSettingViewModel, SubSettingWindow>();

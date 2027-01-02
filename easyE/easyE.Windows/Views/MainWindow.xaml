@@ -146,18 +146,6 @@
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuOptionSetting}" />
                                 <MenuItem
-                                    x:Name="menuRoutingSetting"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuRoutingSetting}" />
-                                <MenuItem
-                                    x:Name="menuDNSSetting"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuDNSSetting}" />
-                                <MenuItem
-                                    x:Name="menuFullConfigTemplate"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuFullConfigTemplate}" />
-                                <MenuItem
                                     x:Name="menuGlobalHotkeySetting"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuGlobalHotkeySetting}" />
@@ -174,21 +162,6 @@
                                     x:Name="menuClearServerStatistics"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuClearServerStatistics}" />
-                                <Separator Margin="-40,5" />
-                                <MenuItem Height="{StaticResource MenuItemHeight}" Header="{x:Static resx:ResUI.menuRegionalPresets}">
-                                    <MenuItem
-                                        x:Name="menuRegionalPresetsDefault"
-                                        Height="{StaticResource MenuItemHeight}"
-                                        Header="{x:Static resx:ResUI.menuRegionalPresetsDefault}" />
-                                    <MenuItem
-                                        x:Name="menuRegionalPresetsRussia"
-                                        Height="{StaticResource MenuItemHeight}"
-                                        Header="{x:Static resx:ResUI.menuRegionalPresetsRussia}" />
-                                    <MenuItem
-                                        x:Name="menuRegionalPresetsIran"
-                                        Height="{StaticResource MenuItemHeight}"
-                                        Header="{x:Static resx:ResUI.menuRegionalPresetsIran}" />
-                                </MenuItem>
                                 <MenuItem
                                     x:Name="menuBackupAndRestore"
                                     Height="{StaticResource MenuItemHeight}"

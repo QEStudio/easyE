@@ -53,20 +53,10 @@ public partial class MainWindowViewModel : MyReactiveObject
     //Setting
     public ReactiveCommand<RxVoid, RxVoid> OptionSettingCmd { get; }
 
-    public ReactiveCommand<RxVoid, RxVoid> RoutingSettingCmd { get; }
-    public ReactiveCommand<RxVoid, RxVoid> DNSSettingCmd { get; }
-    public ReactiveCommand<RxVoid, RxVoid> FullConfigTemplateCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> GlobalHotkeySettingCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> RebootAsAdminCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> ClearServerStatisticsCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> OpenTheFileLocationCmd { get; }
-
-    //Presets
-    public ReactiveCommand<RxVoid, RxVoid> RegionalPresetDefaultCmd { get; }
-
-    public ReactiveCommand<RxVoid, RxVoid> RegionalPresetRussiaCmd { get; }
-
-    public ReactiveCommand<RxVoid, RxVoid> RegionalPresetIranCmd { get; }
 
     public ReactiveCommand<RxVoid, RxVoid> ReloadCmd { get; }
 
@@ -204,18 +194,6 @@ public partial class MainWindowViewModel : MyReactiveObject
         {
             await OptionSettingAsync();
         });
-        RoutingSettingCmd = ReactiveCommand.CreateFromTask(async () =>
-        {
-            await RoutingSettingAsync();
-        });
-        DNSSettingCmd = ReactiveCommand.CreateFromTask(async () =>
-        {
-            await DNSSettingAsync();
-        });
-        FullConfigTemplateCmd = ReactiveCommand.CreateFromTask(async () =>
-        {
-            await FullConfigTemplateAsync();
-        });
         GlobalHotkeySettingCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             var globalHotkeySettingViewModel = new GlobalHotkeySettingViewModel();
@@ -242,20 +220,8 @@ public partial class MainWindowViewModel : MyReactiveObject
             await Reload();
         });
 
-        RegionalPresetDefaultCmd = ReactiveCommand.CreateFromTask(async () =>
-        {
-            await ApplyRegionalPreset(EPresetType.Default);
-        });
 
-        RegionalPresetRussiaCmd = ReactiveCommand.CreateFromTask(async () =>
-        {
-            await ApplyRegionalPreset(EPresetType.Russia);
-        });
 
-        RegionalPresetIranCmd = ReactiveCommand.CreateFromTask(async () =>
-        {
-            await ApplyRegionalPreset(EPresetType.Iran);
-        });
 
         #endregion WhenAnyValue && ReactiveCommand
 
@@ -590,36 +556,8 @@ public partial class MainWindowViewModel : MyReactiveObject
         }
     }
 
-    private async Task RoutingSettingAsync()
-    {
-        var routingSettingViewModel = new RoutingSettingViewModel();
-        var ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(routingSettingViewModel);
-        if (ret == true)
-        {
-            await ConfigDbHandler.InitBuiltinRouting();
-            await Reload();
-        }
-    }
 
-    private async Task DNSSettingAsync()
-    {
-        var dnsSettingViewModel = new DNSSettingViewModel();
-        var ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(dnsSettingViewModel);
-        if (ret == true)
-        {
-            await Reload();
-        }
-    }
 
-    private async Task FullConfigTemplateAsync()
-    {
-        var fullConfigTemplateViewModel = new FullConfigTemplateViewModel();
-        var ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(fullConfigTemplateViewModel);
-        if (ret == true)
-        {
-            await Reload();
-        }
-    }
 
     private async Task ClearServerStatistics()
     {
@@ -766,18 +704,6 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     #endregion core job
 
-    #region Presets
 
-    public async Task ApplyRegionalPreset(EPresetType type)
-    {
-        await ConfigDbHandler.ApplyRegionalPreset(type);
-        await ConfigDbHandler.InitRouting();
 
-        await ConfigTextHandler.SaveConfig();
-        using var downloadService = await DownloadService.CreateDownloadServiceWithCheck();
-        await new UpdateService(downloadService, _config, UpdateTaskHandler).UpdateGeoFileAll();
-        await Reload();
-    }
-
-    #endregion Presets
 }

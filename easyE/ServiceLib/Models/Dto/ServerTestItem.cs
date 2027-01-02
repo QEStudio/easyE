@@ -10,4 +10,6 @@ public class ServerTestItem
     public int QueueNum { get; set; }
     public ProfileItem Profile { get; set; }
     public ECoreType CoreType { get; set; }
+    /// <summary>RPC portal of the temporary easytier-core instance started for this test item.</summary>
+    public string? EasytierRpcPortal { get; set; }
 }

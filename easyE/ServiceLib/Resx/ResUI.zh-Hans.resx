@@ -1086,6 +1086,27 @@
   <data name="TbMtu" xml:space="preserve">
     <value>MTU</value>
   </data>
+  <data name="TbEtNetworkSecret" xml:space="preserve">
+    <value>网络密钥</value>
+  </data>
+  <data name="TbEtNetworkName" xml:space="preserve">
+    <value>网络名称</value>
+  </data>
+  <data name="TbEtVirtualIP" xml:space="preserve">
+    <value>虚拟 IP</value>
+  </data>
+  <data name="TbEtHostname" xml:space="preserve">
+    <value>主机名（可选）</value>
+  </data>
+  <data name="TbEtExitNode" xml:space="preserve">
+    <value>出口节点</value>
+  </data>
+  <data name="TbEtDisableP2p" xml:space="preserve">
+    <value>禁用 P2P 直连</value>
+  </data>
+  <data name="TbEtLatencyFirst" xml:space="preserve">
+    <value>延迟优先</value>
+  </data>
   <data name="TbSettingsEnableIPv6Address" xml:space="preserve">
     <value>启用 IPv6</value>
   </data>

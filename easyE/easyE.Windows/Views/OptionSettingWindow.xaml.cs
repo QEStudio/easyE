@@ -10,8 +10,16 @@ public partial class OptionSettingWindow
     {
         InitializeComponent();
 
+        Loaded += OptionSettingWindow_Loaded;
         _config = ConfigTextHandler.Config;
         WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
+    }
+
+    private void OptionSettingWindow_Loaded(object sender, System.Windows.RoutedEventArgs e)
+    {
+        // The local listening port was never bound in this window, so the
+        // field always showed empty (and Save always failed validation).
+        this.Bind(ViewModel, vm => vm.LocalPort, v => v.txtlocalPort.Text);
     }
 
     private async Task InitSettingFont()

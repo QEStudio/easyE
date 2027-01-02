@@ -3916,6 +3916,69 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Network secret 的本地化字符串。
+        /// </summary>
+        public static string TbEtNetworkSecret {
+            get {
+                return ResourceManager.GetString("TbEtNetworkSecret", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Network name 的本地化字符串。
+        /// </summary>
+        public static string TbEtNetworkName {
+            get {
+                return ResourceManager.GetString("TbEtNetworkName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Virtual IP 的本地化字符串。
+        /// </summary>
+        public static string TbEtVirtualIP {
+            get {
+                return ResourceManager.GetString("TbEtVirtualIP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Hostname (optional) 的本地化字符串。
+        /// </summary>
+        public static string TbEtHostname {
+            get {
+                return ResourceManager.GetString("TbEtHostname", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Exit node 的本地化字符串。
+        /// </summary>
+        public static string TbEtExitNode {
+            get {
+                return ResourceManager.GetString("TbEtExitNode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Disable P2P 的本地化字符串。
+        /// </summary>
+        public static string TbEtDisableP2p {
+            get {
+                return ResourceManager.GetString("TbEtDisableP2p", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Latency first 的本地化字符串。
+        /// </summary>
+        public static string TbEtLatencyFirst {
+            get {
+                return ResourceManager.GetString("TbEtLatencyFirst", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Transport protocol(network) 的本地化字符串。
         /// </summary>
         public static string TbNetwork {

@@ -577,6 +577,105 @@
                             PlaceholderText="1.1.1.1, 2606:4700:4700::1111" />
                     </Grid>
                     <Grid
+                        x:Name="gridEasytier"
+                        Grid.Row="2"
+                        ColumnDefinitions="220,*"
+                        IsVisible="False"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbEtNetworkSecret}" />
+                        <TextBox
+                            x:Name="txtEtSecret"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            PasswordChar="●"
+                            RevealPassword="False" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbEtNetworkName}" />
+                        <TextBox
+                            x:Name="txtEtNetworkName"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbEtVirtualIP}" />
+                        <TextBox
+                            x:Name="txtEtInterfaceAddress"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            PlaceholderText="10.144.144.2/24" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbEtHostname}" />
+                        <TextBox
+                            x:Name="txtEtHostname"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbEtExitNode}" />
+                        <ToggleSwitch
+                            x:Name="togEtExitNode"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="5"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbEtDisableP2p}" />
+                        <ToggleSwitch
+                            x:Name="togEtDisableP2p"
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="6"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbEtLatencyFirst}" />
+                        <ToggleSwitch
+                            x:Name="togEtLatencyFirst"
+                            Grid.Row="6"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}" />
+
+                        <TextBlock
+                            Grid.Row="7"
+                            Grid.Column="0"
+                            Classes="FormLabel"
+                            Text="{x:Static resx:ResUI.TbMtu}" />
+                        <TextBox
+                            x:Name="txtEtMtu"
+                            Grid.Row="7"
+                            Grid.Column="1"
+                            Margin="{StaticResource Margin4}"
+                            PlaceholderText="1400" />
+                    </Grid>
+                    <Grid
                         x:Name="gridAnytls"
                         Grid.Row="2"
                         ColumnDefinitions="220,*"

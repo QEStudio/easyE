@@ -62,7 +62,21 @@ public class CoreConfigEasytierService(CoreConfigContext context)
             sb.AppendLine();
             sb.AppendLine("[flags]");
             sb.AppendLine($"no_tun = {(context.IsTunEnabled ? "false" : "true")}");
-            sb.AppendLine("bind_device = false");
+            // In TUN mode the peer sockets must bind to the physical device,
+            // otherwise packets to the hub can be captured by the TUN device.
+            sb.AppendLine($"bind_device = {(context.IsTunEnabled ? "true" : "false")}");
+            if (extra.EtDisableP2p)
+            {
+                sb.AppendLine("disable_p2p = true");
+            }
+            if (extra.EtLatencyFirst)
+            {
+                sb.AppendLine("latency_first = true");
+            }
+            if (extra.EtMtu is > 0)
+            {
+                sb.AppendLine($"mtu = {extra.EtMtu.Value}");
+            }
             // Proxy-group nodes double as the hub's exit node for server downloads.
             if (extra.EtExitNode)
             {

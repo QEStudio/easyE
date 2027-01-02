@@ -51,6 +51,9 @@ public class EasytierFmt : BaseFmt
             EtInterfaceAddress = ifaceAddress,
             EtHostname = GetQueryDecoded(query, "hostname"),
             EtExitNode = GetQueryDecoded(query, "exit") == "1",
+            EtDisableP2p = GetQueryDecoded(query, "disable_p2p") == "1",
+            EtLatencyFirst = GetQueryDecoded(query, "latency_first") == "1",
+            EtMtu = int.TryParse(GetQueryDecoded(query, "mtu"), out var etMtu) && etMtu > 0 ? etMtu : null,
         });
 
         if (item.Password.IsNullOrEmpty() || item.Address.IsNullOrEmpty())
@@ -92,6 +95,18 @@ public class EasytierFmt : BaseFmt
         if (protoExtra.EtExitNode)
         {
             dicQuery.Add("exit", "1");
+        }
+        if (protoExtra.EtDisableP2p)
+        {
+            dicQuery.Add("disable_p2p", "1");
+        }
+        if (protoExtra.EtLatencyFirst)
+        {
+            dicQuery.Add("latency_first", "1");
+        }
+        if (protoExtra.EtMtu is > 0)
+        {
+            dicQuery.Add("mtu", protoExtra.EtMtu.Value.ToString());
         }
         return ToUri(EConfigType.EasyTier, item.Address, item.Port, item.Password, dicQuery, remark);
     }

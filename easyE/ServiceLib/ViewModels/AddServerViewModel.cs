@@ -73,6 +73,27 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial string WgDns { get; set; }
 
     [Reactive]
+    public partial string EtNetworkName { get; set; }
+
+    [Reactive]
+    public partial string EtInterfaceAddress { get; set; }
+
+    [Reactive]
+    public partial string EtHostname { get; set; }
+
+    [Reactive]
+    public partial bool EtExitNode { get; set; }
+
+    [Reactive]
+    public partial bool EtDisableP2p { get; set; }
+
+    [Reactive]
+    public partial bool EtLatencyFirst { get; set; }
+
+    [Reactive]
+    public partial string EtMtu { get; set; } = string.Empty;
+
+    [Reactive]
     public partial bool Uot { get; set; }
 
     [Reactive]
@@ -456,6 +477,13 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         WgReserved = protocolExtra.WgReserved ?? string.Empty;
         WgMtu = protocolExtra.WgMtu ?? 1280;
         WgDns = protocolExtra.WgDns ?? string.Empty;
+        EtNetworkName = protocolExtra.EtNetworkName ?? string.Empty;
+        EtInterfaceAddress = protocolExtra.EtInterfaceAddress ?? string.Empty;
+        EtHostname = protocolExtra.EtHostname ?? string.Empty;
+        EtExitNode = protocolExtra.EtExitNode;
+        EtDisableP2p = protocolExtra.EtDisableP2p;
+        EtLatencyFirst = protocolExtra.EtLatencyFirst;
+        EtMtu = protocolExtra.EtMtu?.ToString() ?? string.Empty;
         Uot = protocolExtra.Uot ?? false;
         CongestionControl = protocolExtra.CongestionControl ?? string.Empty;
         InsecureConcurrency = protocolExtra.InsecureConcurrency > 0 ? protocolExtra.InsecureConcurrency : null;
@@ -611,6 +639,13 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             WgReserved = WgReserved.NullIfEmpty(),
             WgMtu = WgMtu >= 576 ? WgMtu : null,
             WgDns = WgDns.NullIfEmpty(),
+            EtNetworkName = EtNetworkName.NullIfEmpty(),
+            EtInterfaceAddress = EtInterfaceAddress.NullIfEmpty(),
+            EtHostname = EtHostname.NullIfEmpty(),
+            EtExitNode = EtExitNode,
+            EtDisableP2p = EtDisableP2p,
+            EtLatencyFirst = EtLatencyFirst,
+            EtMtu = int.TryParse(EtMtu, out var etMtu) && etMtu >= 576 ? etMtu : null,
             Uot = Uot ? true : null,
             CongestionControl = CongestionControl.NullIfEmpty(),
             InsecureConcurrency = InsecureConcurrency > 0 ? InsecureConcurrency : null,

@@ -92,6 +92,9 @@ public partial class OptionSettingWindow : WindowBase<OptionSettingViewModel>
 
     private void Window_Loaded(object? sender, RoutedEventArgs e)
     {
+        // The local listening port was never bound in this window, so the
+        // field always showed empty (and Save always failed validation).
+        this.Bind(ViewModel, vm => vm.LocalPort, v => v.txtlocalPort.Text);
         btnCancel.Focus();
     }
 }

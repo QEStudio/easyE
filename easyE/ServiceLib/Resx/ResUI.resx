@@ -1089,6 +1089,27 @@
   <data name="TbMtu" xml:space="preserve">
     <value>MTU</value>
   </data>
+  <data name="TbEtNetworkSecret" xml:space="preserve">
+    <value>Network secret</value>
+  </data>
+  <data name="TbEtNetworkName" xml:space="preserve">
+    <value>Network name</value>
+  </data>
+  <data name="TbEtVirtualIP" xml:space="preserve">
+    <value>Virtual IP</value>
+  </data>
+  <data name="TbEtHostname" xml:space="preserve">
+    <value>Hostname (optional)</value>
+  </data>
+  <data name="TbEtExitNode" xml:space="preserve">
+    <value>Exit node</value>
+  </data>
+  <data name="TbEtDisableP2p" xml:space="preserve">
+    <value>Disable P2P</value>
+  </data>
+  <data name="TbEtLatencyFirst" xml:space="preserve">
+    <value>Latency first</value>
+  </data>
   <data name="TbSettingsEnableIPv6Address" xml:space="preserve">
     <value>Enable IPv6 Address</value>
   </data>

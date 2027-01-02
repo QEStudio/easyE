@@ -21,6 +21,7 @@ wget -nv -O "$ExtractDir/easytier.zip" "https://github.com/QEStudio/EasyTier/rel
 7z x "$ExtractDir/easytier.zip" "-o$ExtractDir/easytier"
 mkdir -p "$OutputPath/bin/easytier"
 install -m 755 "$ExtractDir/easytier/easytier-macos-${EasytierArch}/easytier-core" "$OutputPath/bin/easytier/easytier-core"
+install -m 755 "$ExtractDir/easytier/easytier-macos-${EasytierArch}/easytier-cli" "$OutputPath/bin/easytier/easytier-cli"
 
 PackagePath="easyE-Package-${Arch}"
 mkdir -p "$PackagePath/easyE.app/Contents/Resources"

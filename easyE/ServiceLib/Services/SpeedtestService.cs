@@ -221,11 +221,8 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             {
                 try
                 {
-                    // The EasyTier hub listens on UDP (TCP on that port belongs to the
-                    // panel), so a TCP connect measures the wrong thing; measure the
-                    // real tunnel through the local proxy instead.
                     var responseTime = item.ConfigType == EConfigType.EasyTier
-                        ? await ServiceLib.Handler.ConnectionHandler.GetRealPingTime(true, innerCt)
+                        ? await GetEasytierTcpingTimeAsync(item, innerCt)
                         : await GetTcpingTime(item.Address, item.Port, innerCt);
 
                     ProfileExManager.Instance.SetTestDelay(item.IndexId, responseTime);
@@ -249,6 +246,19 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     private async Task RunRealPingBatchAsync(List<ServerTestItem> lstSelected,
         ConcurrentDictionary<string, byte> completedIds, int pageSize = 0, CancellationToken ct = default)
     {
+        var easytierItems = lstSelected.Where(t => t.ConfigType == EConfigType.EasyTier).ToList();
+        if (easytierItems.Count > 0)
+        {
+            // One easytier-core instance per network: run each EasyTier node
+            // through the per-item path instead of a shared batch core.
+            await RunMixedTestAsync(easytierItems, completedIds, 1, false, ct);
+            lstSelected = lstSelected.Except(easytierItems).ToList();
+            if (lstSelected.Count == 0)
+            {
+                return;
+            }
+        }
+
         if (pageSize <= 0)
         {
             pageSize = Math.Min(lstSelected.Count, _speedTestPageSize);
@@ -345,9 +355,62 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         return true;
     }
 
+    private async Task RunUdpTestSingleAsync(ServerTestItem it,
+        ConcurrentDictionary<string, byte> completedIds, CancellationToken ct = default)
+    {
+        ProcessService? processService = null;
+        try
+        {
+            processService = await CoreManager.Instance.LoadCoreConfigSpeedtest(it);
+            if (processService is null)
+            {
+                await UpdateFunc(it.IndexId, ResUI.FailedToRunCore);
+                completedIds.TryAdd(it.IndexId, 0);
+                return;
+            }
+            await Task.Delay(1000, ct);
+            if (!it.AllowTest)
+            {
+                await UpdateFunc(it.IndexId, ResUI.SpeedtestingSkip);
+                completedIds.TryAdd(it.IndexId, 0);
+                return;
+            }
+            await DoUdpTest(it, completedIds, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+        }
+        finally
+        {
+            if (processService != null)
+            {
+                await processService.StopAsync();
+            }
+        }
+    }
+
     private async Task RunUdpTestBatchAsync(List<ServerTestItem> lstSelected,
         ConcurrentDictionary<string, byte> completedIds, int pageSize = 0, CancellationToken ct = default)
     {
+        var easytierItems = lstSelected.Where(t => t.ConfigType == EConfigType.EasyTier).ToList();
+        if (easytierItems.Count > 0)
+        {
+            foreach (var etItem in easytierItems)
+            {
+                await RunUdpTestSingleAsync(etItem, completedIds, ct);
+            }
+            lstSelected = lstSelected.Except(easytierItems).ToList();
+            if (lstSelected.Count == 0)
+            {
+                return;
+            }
+        }
+
         if (pageSize <= 0)
         {
             pageSize = Math.Min(lstSelected.Count, _speedTestPageSize);
@@ -501,8 +564,17 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         {
             using var handler = HttpClientHelper.CreateProxySocketsHttpHandler(it.Port, new());
             handler.ConnectTimeout = Global.LocalFetch;
-            using var client = new HttpClient(handler, false);
-            responseTime = await ConnectionHandler.GetRealPingTime(client, ct);
+            if (it.ConfigType == EConfigType.EasyTier)
+            {
+                // Real tunnel RTT to the hub peer, read from the temporary
+                // easytier-core instance started for this test.
+                responseTime = await EasytierLatencyService.GetHubLatencyWithRetryAsync(it.EasytierRpcPortal, 12, 700, ct);
+            }
+            if (responseTime <= 0)
+            {
+                using var client = new HttpClient(handler, false);
+                responseTime = await ConnectionHandler.GetRealPingTime(client, ct);
+            }
 
             ProfileExManager.Instance.SetTestDelay(it.IndexId, responseTime);
             await UpdateFunc(it.IndexId, responseTime.ToString());
@@ -571,8 +643,16 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         var responseTime = -1;
         try
         {
-            var udpService = UdpTestService.CreateFromTarget(_config?.SpeedTestItem.UdpTestTarget, out var udpTestUrl);
-            responseTime = (int)(await udpService.SendUdpRequestAsync(udpTestUrl, it.Port, ct)).TotalMilliseconds;
+            if (it.ConfigType == EConfigType.EasyTier)
+            {
+                // UDP latency for an EasyTier node is the tunnel RTT itself.
+                responseTime = await EasytierLatencyService.GetHubLatencyWithRetryAsync(it.EasytierRpcPortal, 12, 700, ct);
+            }
+            if (responseTime <= 0)
+            {
+                var udpService = UdpTestService.CreateFromTarget(_config?.SpeedTestItem.UdpTestTarget, out var udpTestUrl);
+                responseTime = (int)(await udpService.SendUdpRequestAsync(udpTestUrl, it.Port, ct)).TotalMilliseconds;
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -587,6 +667,20 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         await UpdateFunc(it.IndexId, responseTime.ToString());
         completedIds.TryAdd(it.IndexId, 0);
         return responseTime;
+    }
+
+    private async Task<int> GetEasytierTcpingTimeAsync(ServerTestItem item, CancellationToken ct)
+    {
+        // Prefer the real tunnel RTT to the hub peer from the running instance.
+        // Tcping does not start the core, so when no instance is up, fall back
+        // to TCP connect time to the node endpoint (same host/port the tunnel
+        // dials), which at least reflects reachability of the EasyTier server.
+        var ms = await EasytierLatencyService.GetHubLatencyMsAsync(null, ct);
+        if (ms > 0)
+        {
+            return ms;
+        }
+        return await GetTcpingTime(item.Address, item.Port, ct);
     }
 
     private async Task<int> GetTcpingTime(string? url, int port, CancellationToken ct = default)
@@ -637,6 +731,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         pageSize = Math.Max(pageSize, 1);
         var lst1 = lstSelected.Where(t => t.CoreType == ECoreType.Xray).ToList();
         var lst2 = lstSelected.Where(t => t.CoreType == ECoreType.sing_box).ToList();
+        var lst3 = lstSelected.Where(t => t.CoreType == ECoreType.easytier).ToList();
 
         for (var num = 0; num < (int)Math.Ceiling(lst1.Count * 1.0 / pageSize); num++)
         {
@@ -645,6 +740,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         for (var num = 0; num < (int)Math.Ceiling(lst2.Count * 1.0 / pageSize); num++)
         {
             lstTest.Add(lst2.Skip(num * pageSize).Take(pageSize).ToList());
+        }
+        for (var num = 0; num < (int)Math.Ceiling(lst3.Count * 1.0 / pageSize); num++)
+        {
+            lstTest.Add(lst3.Skip(num * pageSize).Take(pageSize).ToList());
         }
 
         return lstTest;

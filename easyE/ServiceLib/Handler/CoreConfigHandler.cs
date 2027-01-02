@@ -120,8 +120,11 @@ public static class CoreConfigHandler
             }
             context.ServerTestItemMap[node.IndexId] = actNode.IndexId;
         }
-        if (coreType == ECoreType.easytier)
+        if (coreType == ECoreType.easytier || selecteds.Any(t => t.ConfigType == EConfigType.EasyTier))
         {
+            // Batch speedtest configs are single-core multi-outbound files;
+            // EasyTier nodes each need their own easytier-core instance (the
+            // per-item overload) and are routed there by SpeedtestService.
             return OnlyEasytierResult();
         }
         if (coreType == ECoreType.sing_box)
@@ -149,9 +152,13 @@ public static class CoreConfigHandler
 
         if (context.RunCoreType == ECoreType.easytier)
         {
-            return OnlyEasytierResult();
+            // One real easytier-core instance for this node; CoreManager adds
+            // --socks5 <testItem.Port> plus a private RPC portal, and the
+            // latency is read back from easytier-cli (tunnel RTT to the hub).
+            testItem.AllowTest = true;
+            result = new CoreConfigEasytierService(context).GenerateClientConfigContent();
         }
-        if (context.RunCoreType == ECoreType.sing_box)
+        else if (context.RunCoreType == ECoreType.sing_box)
         {
             result = new CoreConfigSingboxService(context).GenerateClientSpeedtestConfig(port);
         }

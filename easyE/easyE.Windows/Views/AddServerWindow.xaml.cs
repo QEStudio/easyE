@@ -14,6 +14,8 @@ public partial class AddServerWindow
         cmbStreamSecurity.SelectionChanged += CmbStreamSecurity_SelectionChanged;
         btnGUID.Click += btnGUID_Click;
         btnGUID5.Click += btnGUID_Click;
+        pbEtSecret.PasswordChanged += PbEtSecret_PasswordChanged;
+        btnEtSecretEye.Click += BtnEtSecretEye_Click;
 
         cmbCoreType.ItemsSource = Global.CoreTypes.AppendEmpty();
         cmbNetwork.ItemsSource = Global.Networks;
@@ -124,6 +126,18 @@ public partial class AddServerWindow
                             this.Bind(ViewModel, vm => vm.WgInterfaceAddress, v => v.txtRequestHost9.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.WgMtu, v => v.txtShortId9.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.WgDns, v => v.txtDns.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
+                        case EConfigType.EasyTier:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtEtSecret.Text).DisposeWith(currentTypeDisposables);
+                            pbEtSecret.Password = ViewModel.SelectedSource.Password ?? string.Empty;
+                            this.Bind(ViewModel, vm => vm.EtNetworkName, v => v.txtEtNetworkName.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtInterfaceAddress, v => v.txtEtInterfaceAddress.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtHostname, v => v.txtEtHostname.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtExitNode, v => v.togEtExitNode.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtDisableP2p, v => v.togEtDisableP2p.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtLatencyFirst, v => v.togEtLatencyFirst.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtMtu, v => v.txtEtMtu.Text).DisposeWith(currentTypeDisposables);
                             break;
 
                         case EConfigType.Anytls:
@@ -243,6 +257,33 @@ public partial class AddServerWindow
         WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
+    private void PbEtSecret_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (txtEtSecret.Visibility != Visibility.Visible)
+        {
+            txtEtSecret.Text = pbEtSecret.Password;
+        }
+    }
+
+    private void BtnEtSecretEye_Click(object sender, RoutedEventArgs e)
+    {
+        if (pbEtSecret.Visibility == Visibility.Visible)
+        {
+            txtEtSecret.Text = pbEtSecret.Password;
+            pbEtSecret.Visibility = Visibility.Collapsed;
+            txtEtSecret.Visibility = Visibility.Visible;
+            txtEtSecret.Focus();
+            txtEtSecret.CaretIndex = txtEtSecret.Text?.Length ?? 0;
+        }
+        else
+        {
+            pbEtSecret.Password = txtEtSecret.Text ?? string.Empty;
+            txtEtSecret.Visibility = Visibility.Collapsed;
+            pbEtSecret.Visibility = Visibility.Visible;
+            pbEtSecret.Focus();
+        }
+    }
+
     private void InitializeData(ProfileItem profileItem)
     {
         Title = $"{profileItem.ConfigType}";
@@ -309,10 +350,12 @@ public partial class AddServerWindow
                 break;
 
             case EConfigType.EasyTier:
+                gridEasytier.Visibility = Visibility.Visible;
                 sepa2.Visibility = Visibility.Collapsed;
                 gridTransport.Visibility = Visibility.Collapsed;
                 gridTls.Visibility = Visibility.Collapsed;
                 gridFinalmask.Visibility = Visibility.Collapsed;
+                cmbCoreType.IsEnabled = false;
                 break;
 
             case EConfigType.Anytls:

@@ -104,12 +104,13 @@ jobs:
         import sys, zipfile, pathlib
         etzip, asset, outdir = sys.argv[1:4]
         exe = "easytier-core.exe" if "windows-" in asset else "easytier-core"
+        cli = "easytier-cli.exe" if "windows-" in asset else "easytier-cli"
         extra = {"wintun.dll", "Packet.dll", "WinDivert.dll", "WinDivert64.sys", "WinDivert32.sys"}
         out = pathlib.Path(outdir)
         with zipfile.ZipFile(etzip) as zin:
             for name in zin.namelist():
                 base = name.rsplit("/", 1)[-1]
-                if base == exe or ("windows-" in asset and base in extra):
+                if base == exe or base == cli or ("windows-" in asset and base in extra):
                     target = out / base
                     target.write_bytes(zin.read(name))
                     mode = zin.getinfo(name).external_attr >> 16

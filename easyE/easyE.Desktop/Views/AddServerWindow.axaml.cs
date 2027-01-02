@@ -126,6 +126,17 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
                             this.Bind(ViewModel, vm => vm.WgDns, v => v.txtDns.Text).DisposeWith(currentTypeDisposables);
                             break;
 
+                        case EConfigType.EasyTier:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtEtSecret.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtNetworkName, v => v.txtEtNetworkName.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtInterfaceAddress, v => v.txtEtInterfaceAddress.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtHostname, v => v.txtEtHostname.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtExitNode, v => v.togEtExitNode.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtDisableP2p, v => v.togEtDisableP2p.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtLatencyFirst, v => v.togEtLatencyFirst.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.EtMtu, v => v.txtEtMtu.Text).DisposeWith(currentTypeDisposables);
+                            break;
+
                         case EConfigType.Anytls:
                             this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtId11.Text).DisposeWith(currentTypeDisposables);
                             break;
@@ -309,11 +320,14 @@ public partial class AddServerWindow : WindowBase<AddServerViewModel>
 
             case EConfigType.EasyTier:
                 // EasyTier nodes dial out to the hub over UDP; transport/TLS/finalmask
-                // sections (v2ray-style stream settings) do not apply.
+                // sections (v2ray-style stream settings) do not apply. The core is
+                // fixed to easytier-core, so the core-type selector is disabled.
+                gridEasytier.IsVisible = true;
                 sepa2.IsVisible = false;
                 gridTransport.IsVisible = false;
                 gridTls.IsVisible = false;
                 gridFinalmask.IsVisible = false;
+                cmbCoreType.IsEnabled = false;
                 break;
 
             case EConfigType.Anytls:

@@ -115,6 +115,12 @@ public class CoreManager
 
     public async Task<ProcessService?> LoadCoreConfigSpeedtest(List<ServerTestItem> selecteds)
     {
+        // EasyTier nodes cannot share one core config across networks; the
+        // speedtest service routes them through the per-item overload.
+        if (selecteds.Any(t => t.ConfigType == EConfigType.EasyTier))
+        {
+            return null;
+        }
         var coreType = selecteds.FirstOrDefault()?.CoreType == ECoreType.sing_box ? ECoreType.sing_box : ECoreType.Xray;
         var fileName = string.Format(Global.CoreSpeedtestConfigFileName, Utils.GetGuid(false));
         var configPath = Utils.GetBinConfigPath(fileName);
@@ -151,6 +157,15 @@ public class CoreManager
 
         var coreType = context.RunCoreType;
         var coreInfo = CoreInfoManager.Instance.GetCoreInfo(coreType);
+        if (coreType == ECoreType.easytier)
+        {
+            // The temporary instance needs its own socks5 listener (the test
+            // port) and a private RPC portal so easytier-cli can read the
+            // tunnel latency without colliding with the main instance.
+            var rpcPort = Utils.GetFreePort(15888 + testItem.QueueNum);
+            testItem.EasytierRpcPortal = $"{Global.Loopback}:{rpcPort}";
+            return await RunProcess(coreInfo, fileName, true, false, false, testItem.Port, testItem.EasytierRpcPortal);
+        }
         return await RunProcess(coreInfo, fileName, true, false);
     }
 
@@ -195,7 +210,10 @@ public class CoreManager
         var displayLog = node.ConfigType != EConfigType.Custom || node.DisplayLog;
         // easytier in user-space (no TUN) mode needs an explicit socks5 listener
         // on the configured local inbound port; TUN mode routes system traffic itself.
-        var easytierSocksPort = coreType == ECoreType.easytier && !context.IsTunEnabled
+        // Always open the socks5 listener for easytier-core, TUN mode too:
+        // proxy clients and the built-in delay/IP checks use the local mixed
+        // port, and the socks5 portal feeds traffic into the tunnel stack.
+        var easytierSocksPort = coreType == ECoreType.easytier
             ? context.AppConfig?.Inbound?.FirstOrDefault()?.LocalPort ?? 0
             : 0;
         var proc = await RunProcess(coreInfo, Global.CoreConfigFileName, displayLog, true, context.IsTunEnabled, easytierSocksPort);
@@ -333,7 +351,7 @@ public class CoreManager
             && isNonWindows;
     }
 
-    private async Task<ProcessService?> RunProcess(CoreInfo? coreInfo, string configPath, bool displayLog, bool mayNeedSudo, bool isTunLaunch = false, int easytierSocksPort = 0)
+    private async Task<ProcessService?> RunProcess(CoreInfo? coreInfo, string configPath, bool displayLog, bool mayNeedSudo, bool isTunLaunch = false, int easytierSocksPort = 0, string? easytierRpcPortal = null)
     {
         var fileName = CoreInfoManager.Instance.GetCoreExecFile(coreInfo, out var msg);
         if (fileName.IsNullOrEmpty())
@@ -349,10 +367,19 @@ public class CoreManager
             {
                 _linuxSudo = true;
                 await CoreAdminManager.Instance.Init(_config, _updateFunc);
-                return await CoreAdminManager.Instance.RunProcessAsLinuxSudo(fileName, coreInfo, configPath);
+                var sudoExtraArgs = string.Empty;
+                if (easytierSocksPort is > 0 and <= 65535)
+                {
+                    sudoExtraArgs += $" --socks5 {easytierSocksPort}";
+                }
+                if (!easytierRpcPortal.IsNullOrEmpty())
+                {
+                    sudoExtraArgs += $" -r {easytierRpcPortal}";
+                }
+                return await CoreAdminManager.Instance.RunProcessAsLinuxSudo(fileName, coreInfo, configPath, sudoExtraArgs.IsNullOrEmpty() ? null : sudoExtraArgs.Trim());
             }
 
-            return await RunProcessNormal(fileName, coreInfo, configPath, displayLog, easytierSocksPort);
+            return await RunProcessNormal(fileName, coreInfo, configPath, displayLog, easytierSocksPort, easytierRpcPortal);
         }
         catch (Exception ex)
         {
@@ -362,7 +389,7 @@ public class CoreManager
         }
     }
 
-    private async Task<ProcessService?> RunProcessNormal(string fileName, CoreInfo? coreInfo, string configPath, bool displayLog, int easytierSocksPort = 0)
+    private async Task<ProcessService?> RunProcessNormal(string fileName, CoreInfo? coreInfo, string configPath, bool displayLog, int easytierSocksPort = 0, string? easytierRpcPortal = null)
     {
         var environmentVars = new Dictionary<string, string>();
         foreach (var kv in coreInfo.Environment)
@@ -374,6 +401,10 @@ public class CoreManager
         if (easytierSocksPort is > 0 and <= 65535)
         {
             coreArguments += $" --socks5 {easytierSocksPort}";
+        }
+        if (!easytierRpcPortal.IsNullOrEmpty())
+        {
+            coreArguments += $" -r {easytierRpcPortal}";
         }
         var procService = new ProcessService(
             fileName: fileName,

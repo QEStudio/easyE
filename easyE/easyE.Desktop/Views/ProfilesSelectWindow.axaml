@@ -115,16 +115,6 @@
                             Tag="Port" />
                         <DataGridTextColumn
                             Width="100"
-                            Binding="{Binding Network}"
-                            Header="{x:Static resx:ResUI.LvTransportProtocol}"
-                            Tag="Network" />
-                        <DataGridTextColumn
-                            Width="100"
-                            Binding="{Binding StreamSecurity}"
-                            Header="{x:Static resx:ResUI.LvTLS}"
-                            Tag="StreamSecurity" />
-                        <DataGridTextColumn
-                            Width="100"
                             Binding="{Binding SubRemarks}"
                             Header="{x:Static resx:ResUI.LvSubscription}"
                             Tag="SubRemarks" />

@@ -477,8 +477,6 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
                 "ConfigType" => new DataGridColumnValueAccessor<ProfileItemModel, EConfigType>(item => item.ConfigType),
                 "Remarks" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.Remarks),
                 "Address" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.Address),
-                "Network" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.Network),
-                "StreamSecurity" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.StreamSecurity),
                 "SubRemarks" => new DataGridColumnValueAccessor<ProfileItemModel, string>(item => item.SubRemarks),
                 _ => null
             };

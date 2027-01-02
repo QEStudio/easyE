@@ -207,16 +207,6 @@
                             Binding="{Binding Port}"
                             Header="{x:Static resx:ResUI.LvPort}"
                             IsReadOnly="True" />
-                        <DataGridTextColumn
-                            Width="100"
-                            Binding="{Binding Network}"
-                            Header="{x:Static resx:ResUI.LvTransportProtocol}"
-                            IsReadOnly="True" />
-                        <DataGridTextColumn
-                            Width="100"
-                            Binding="{Binding StreamSecurity}"
-                            Header="{x:Static resx:ResUI.LvTLS}"
-                            IsReadOnly="True" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
@@ -252,14 +242,6 @@
                             Width="100"
                             Binding="{Binding Port}"
                             Header="{x:Static resx:ResUI.LvPort}" />
-                        <DataGridTextColumn
-                            Width="100"
-                            Binding="{Binding Network}"
-                            Header="{x:Static resx:ResUI.LvTransportProtocol}" />
-                        <DataGridTextColumn
-                            Width="100"
-                            Binding="{Binding StreamSecurity}"
-                            Header="{x:Static resx:ResUI.LvTLS}" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

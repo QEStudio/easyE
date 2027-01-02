@@ -345,20 +345,6 @@
                         Tag="Port" />
                     <DataGridTextColumn
                         Width="130"
-                        Binding="{Binding Network}"
-                        Header="{x:Static resx:ResUI.LvTransportProtocol}"
-                        HeaderTemplate="{StaticResource FilterableColumnHeaderTemplate}"
-                        IsReadOnly="True"
-                        Tag="Network" />
-                    <DataGridTextColumn
-                        Width="110"
-                        Binding="{Binding StreamSecurity}"
-                        Header="{x:Static resx:ResUI.LvTLS}"
-                        HeaderTemplate="{StaticResource FilterableColumnHeaderTemplate}"
-                        IsReadOnly="True"
-                        Tag="StreamSecurity" />
-                    <DataGridTextColumn
-                        Width="130"
                         Binding="{Binding SubRemarks}"
                         Header="{x:Static resx:ResUI.LvSubscription}"
                         HeaderTemplate="{StaticResource FilterableColumnHeaderTemplate}"

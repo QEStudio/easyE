@@ -141,16 +141,6 @@
                             Header="{x:Static resx:ResUI.LvPort}" />
                         <base:MyDGTextColumn
                             Width="100"
-                            Binding="{Binding Network}"
-                            ExName="Network"
-                            Header="{x:Static resx:ResUI.LvTransportProtocol}" />
-                        <base:MyDGTextColumn
-                            Width="100"
-                            Binding="{Binding StreamSecurity}"
-                            ExName="StreamSecurity"
-                            Header="{x:Static resx:ResUI.LvTLS}" />
-                        <base:MyDGTextColumn
-                            Width="100"
                             Binding="{Binding SubRemarks}"
                             ExName="SubRemarks"
                             Header="{x:Static resx:ResUI.LvSubscription}" />

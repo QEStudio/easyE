@@ -66,8 +66,8 @@ if [ -f "$destination/sing_box/libcronet.so" ]; then
   chmod 644 "$destination/sing_box/libcronet.so"
 fi
 
-# easytier-core is not part of the upstream core bundle; fetch the official
-# EasyTier release for this RID so the WebAPI ships with a working core.
+# easytier-core is not part of the upstream core bundle; fetch it from our
+# modified fork (QEStudio/EasyTier) so the WebAPI ships with a working core.
 easytier_ver="${EASYTIER_VER:-}"
 if [ -z "$easytier_ver" ]; then
   easytier_ver="$(curl -fsSL https://api.github.com/repos/QEStudio/EasyTier/releases/latest \

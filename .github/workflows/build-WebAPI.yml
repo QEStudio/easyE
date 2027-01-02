@@ -197,7 +197,8 @@ jobs:
             $easytierDest = Join-Path $directory 'bin\easytier'
             New-Item -ItemType Directory -Path $easytierDest -Force | Out-Null
             foreach ($file in @('easytier-core.exe', 'wintun.dll', 'Packet.dll', 'WinDivert64.sys')) {
-              Copy-Item -LiteralPath (Join-Path $easytierSource $file) -Destination $easytierDest -Force
+              $src = Join-Path $easytierSource $file
+              if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $easytierDest -Force }
             }
           }
           foreach ($directory in @($publishDirectory, $previousDirectory)) {
@@ -338,7 +339,8 @@ jobs:
           $easytierDest = Join-Path $destinationBin 'easytier'
           New-Item -ItemType Directory -Path $easytierDest -Force | Out-Null
           foreach ($file in @('easytier-core.exe', 'wintun.dll', 'Packet.dll', 'WinDivert64.sys')) {
-            Copy-Item -LiteralPath (Join-Path $easytierSource $file) -Destination $easytierDest -Force
+            $src = Join-Path $easytierSource $file
+            if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $easytierDest -Force }
           }
           foreach ($relative in @('xray\xray.exe','sing_box\sing-box.exe','mihomo\mihomo.exe','easytier\easytier-core.exe','geoip.dat','geosite.dat','geoip.metadb','Country.mmdb')) {
             $required = Join-Path $destinationBin $relative
@@ -446,6 +448,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@v4
+      - name: Resolve easytier version
+        id: easytier
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ver="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/QEStudio/EasyTier/releases/latest | jq -re '.tag_name' | sed 's/^v//')"
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
       - name: Build API container (no push)
         uses: docker/build-push-action@v7
         env:
@@ -461,6 +469,7 @@ jobs:
             WEB_REPOSITORY=${{ github.repository }}
             WEB_COMMIT=${{ github.sha }}
             WEB_BUILD_DATE=${{ needs.identity.outputs.build_date }}
+            EASYTIER_VER=${{ steps.easytier.outputs.ver }}
           outputs: type=cacheonly
           push: false
 

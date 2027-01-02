@@ -81,7 +81,7 @@ jobs:
       id: easytier
       env: { GH_TOKEN: "${{ github.token }}" }
       run: |
-        ver="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/QEStudio/EasyTier/releases/latest | jq -re '.tag_name' | sed 's/^v//')"
+        ver="${EASYTIER_VER:-2.7.2-dmp.1}"
         echo "ver=$ver" >> "$GITHUB_OUTPUT"
 
     - name: Package dmg

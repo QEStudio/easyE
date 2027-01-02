@@ -95,10 +95,7 @@ jobs:
           macos-arm64)  ET_ASSET="easytier-macos-aarch64" ;;
           *) echo "unsupported target $Target-$Arch"; exit 1 ;;
         esac
-        ET_VER="${EASYTIER_VER:-}"
-        if [[ -z "$ET_VER" ]]; then
-          ET_VER="$(curl -fsSL https://api.github.com/repos/QEStudio/EasyTier/releases/latest | grep -Eo '"tag_name":\s*"v[^"]+"' | sed -E 's/.*"v([^"]+)".*/\1/' | head -n1)"
-        fi
+        ET_VER="${EASYTIER_VER:-2.7.2-dmp.1}"
         ET_TMP="$(mktemp -d)"
         wget -nv -O "$ET_TMP/easytier.zip" "https://github.com/QEStudio/EasyTier/releases/download/v${ET_VER}/${ET_ASSET}-v${ET_VER}.zip"
         PKG_DIR="${{ steps.package-vars.outputs.package_dir }}"

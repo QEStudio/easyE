@@ -394,19 +394,12 @@ easytier_url_for_rid() {
 download_easytier() {
   local outdir="$1"
   local rid="$2"
-  local ver="${EASYTIER_VER:-}"
+  local ver="${EASYTIER_VER:-2.7.2-dmp.1}"
   local url=""
   local tmp=""
   local bin=""
 
   mkdir -p "$outdir"
-
-  if [[ -z "$ver" ]]; then
-    ver="$(curl -fsSL https://api.github.com/repos/QEStudio/EasyTier/releases/latest \
-      | grep -Eo '"tag_name":\s*"v[^"]+"' \
-      | sed -E 's/.*"v([^"]+)".*/\1/' \
-      | head -n1)" || true
-  fi
 
   [[ -n "$ver" ]] || { echo "[easytier] Failed to get version"; return 1; }
   url="$(easytier_url_for_rid "$rid" "$ver")" || { echo "[easytier] Unsupported RID: $rid"; return 1; }

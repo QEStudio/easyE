@@ -20,10 +20,7 @@ case "$Arch" in
   *arm64) EasytierArch="aarch64" ;;
   *)      EasytierArch="x86_64" ;;
 esac
-EasytierVer="${EASYTIER_VER:-}"
-if [[ -z "$EasytierVer" ]]; then
-  EasytierVer="$(curl -fsSL https://api.github.com/repos/QEStudio/EasyTier/releases/latest | grep -Eo '"tag_name":\s*"v[^"]+"' | sed -E 's/.*"v([^"]+)".*/\1/' | head -n1)"
-fi
+EasytierVer="${EASYTIER_VER:-2.7.2-dmp.1}"
 wget -nv -O "$ExtractDir/easytier.zip" "https://github.com/QEStudio/EasyTier/releases/download/v${EasytierVer}/easytier-macos-${EasytierArch}-v${EasytierVer}.zip"
 7z x "$ExtractDir/easytier.zip" "-o$ExtractDir/easytier"
 mkdir -p "$OutputPath/bin/easytier"

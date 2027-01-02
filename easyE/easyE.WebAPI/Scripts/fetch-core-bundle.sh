@@ -68,13 +68,7 @@ fi
 
 # easytier-core is not part of the upstream core bundle; fetch it from our
 # modified fork (QEStudio/EasyTier) so the WebAPI ships with a working core.
-easytier_ver="${EASYTIER_VER:-}"
-if [ -z "$easytier_ver" ]; then
-  easytier_ver="$(curl -fsSL https://api.github.com/repos/QEStudio/EasyTier/releases/latest \
-    | grep -Eo '"tag_name":[[:space:]]*"v[^"]+"' \
-    | sed -E 's/.*"v([^"]+)".*/\1/' \
-    | head -n1)"
-fi
+easytier_ver="${EASYTIER_VER:-2.7.2-dmp.1}"
 if [ -z "$easytier_ver" ]; then
   echo "Failed to determine the latest EasyTier release" >&2
   exit 1

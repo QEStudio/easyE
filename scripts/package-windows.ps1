@@ -9,7 +9,7 @@ param(
     [string]$Output = 'dist',
     [string]$XrayRef,
     [string]$SingBoxRef,
-    [string]$EasyTierRef
+    [string]$EasyTierRef = 'v2.7.2-dmp.1'
 )
 
 Set-StrictMode -Version Latest

@@ -2,12 +2,8 @@
 set -euo pipefail
 
 VERSION_ARG=""
-WITH_CORE="both"
-FORCE_NETCORE=0
 ARCH_OVERRIDE=""
 BUILD_FROM=""
-XRAY_VER="${XRAY_VER:-}"
-SING_VER="${SING_VER:-}"
 
 MIN_KERNEL="6.12"
 PKGROOT="easyE-publish"
@@ -42,18 +38,14 @@ parse_args() {
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --with-core|--xray-ver|--singbox-ver|--arch|--buildfrom)
+      --arch|--buildfrom)
         [[ $# -ge 2 && "$2" != --* ]] || die "Missing value for $1."
         case "$1" in
-          --with-core)   WITH_CORE="${2:-both}" ;;
-          --xray-ver)    XRAY_VER="$2" ;;
-          --singbox-ver) SING_VER="$2" ;;
           --arch)        ARCH_OVERRIDE="$2" ;;
           --buildfrom)   BUILD_FROM="$2" ;;
         esac
         shift 2
         ;;
-      --netcore) FORCE_NETCORE=1; shift ;;
       *)
         [[ -n "${VERSION_ARG:-}" ]] || VERSION_ARG="$1"
         shift
@@ -261,105 +253,6 @@ resolve_version() {
   echo "[*] GUI version resolved as: ${VERSION}"
 }
 
-xray_url_for_rid() {
-  local rid="$1"
-  local ver="$2"
-
-  case "$rid" in
-    linux-x64)   echo "https://github.com/XTLS/Xray-core/releases/download/v${ver}/Xray-linux-64.zip" ;;
-    linux-arm64) echo "https://github.com/XTLS/Xray-core/releases/download/v${ver}/Xray-linux-arm64-v8a.zip" ;;
-    *)           return 1 ;;
-  esac
-}
-
-singbox_url_for_rid() {
-  local rid="$1"
-  local ver="$2"
-
-  case "$rid" in
-    linux-x64)   echo "https://github.com/SagerNet/sing-box/releases/download/v${ver}/sing-box-${ver}-linux-amd64.tar.gz" ;;
-    linux-arm64) echo "https://github.com/SagerNet/sing-box/releases/download/v${ver}/sing-box-${ver}-linux-arm64.tar.gz" ;;
-    *)           return 1 ;;
-  esac
-}
-
-bundle_url_for_rid() {
-  local rid="$1"
-
-  case "$rid" in
-    linux-x64)   echo "https://raw.githubusercontent.com/2dust/v2rayN-core-bin/refs/heads/master/v2rayN-linux-64.zip" ;;
-    linux-arm64) echo "https://raw.githubusercontent.com/2dust/v2rayN-core-bin/refs/heads/master/v2rayN-linux-arm64.zip" ;;
-    *)           return 1 ;;
-  esac
-}
-
-download_xray() {
-  local outdir="$1"
-  local rid="$2"
-  local ver="${XRAY_VER:-}"
-  local url=""
-  local tmp=""
-
-  mkdir -p "$outdir"
-
-  if [[ -z "$ver" ]]; then
-    ver="$(curl -fsSL https://api.github.com/repos/XTLS/Xray-core/releases/latest \
-      | grep -Eo '"tag_name":\s*"v[^"]+"' \
-      | sed -E 's/.*"v([^"]+)".*/\1/' \
-      | head -n1)" || true
-  fi
-
-  [[ -n "$ver" ]] || { echo "[xray] Failed to get version"; return 1; }
-  url="$(xray_url_for_rid "$rid" "$ver")" || { echo "[xray] Unsupported RID for upstream Xray: $rid (skipped)"; return 0; }
-
-  echo "[+] Download xray: $url"
-
-  tmp="$(mktemp -d)"
-  curl -fL "$url" -o "$tmp/xray.zip" || { rm -rf "$tmp"; return 1; }
-  unzip -q "$tmp/xray.zip" -d "$tmp" || { rm -rf "$tmp"; return 1; }
-  install -m 755 "$tmp/xray" "$outdir/xray" || { rm -rf "$tmp"; return 1; }
-  rm -rf "$tmp"
-}
-
-download_singbox() {
-  local outdir="$1"
-  local rid="$2"
-  local ver="${SING_VER:-}"
-  local url=""
-  local tmp=""
-  local bin=""
-  local cronet=""
-
-  mkdir -p "$outdir"
-
-  if [[ -z "$ver" ]]; then
-    ver="$(curl -fsSL https://api.github.com/repos/SagerNet/sing-box/releases/latest \
-      | grep -Eo '"tag_name":\s*"v[^"]+"' \
-      | sed -E 's/.*"v([^"]+)".*/\1/' \
-      | head -n1)" || true
-  fi
-
-  [[ -n "$ver" ]] || { echo "[sing-box] Failed to get version"; return 1; }
-  url="$(singbox_url_for_rid "$rid" "$ver")" || { echo "[sing-box] Unsupported RID: $rid"; return 1; }
-
-  echo "[+] Download sing-box: $url"
-
-  tmp="$(mktemp -d)"
-  curl -fL "$url" -o "$tmp/singbox.tar.gz" || { rm -rf "$tmp"; return 1; }
-  tar -C "$tmp" -xzf "$tmp/singbox.tar.gz" || { rm -rf "$tmp"; return 1; }
-
-  bin="$(find "$tmp" -type f -name 'sing-box' | head -n1 || true)"
-  [[ -n "$bin" ]] || { echo "[!] sing-box unpack failed"; rm -rf "$tmp"; return 1; }
-
-  install -m 755 "$bin" "$outdir/sing-box" || { rm -rf "$tmp"; return 1; }
-
-  cronet="$(find "$tmp" -type f -name 'libcronet*.so*' | head -n1 || true)"
-  [[ -n "$cronet" ]] && install -m 644 "$cronet" "$outdir/libcronet.so" || true
-
-  rm -rf "$tmp"
-}
-
-
 easytier_url_for_rid() {
   local rid="$1"
   local ver="$2"
@@ -399,129 +292,12 @@ download_easytier() {
   rm -rf "$tmp"
 }
 
-unify_geo_layout() {
-  local outroot="$1"
-  local n
-  local names=(
-    geosite.dat
-    geoip.dat
-    geoip-only-cn-private.dat
-    Country.mmdb
-    geoip.metadb
-  )
-
-  mkdir -p "$outroot/bin"
-
-  for n in "${names[@]}"; do
-    if [[ -f "$outroot/bin/xray/$n" ]]; then
-      mv -f "$outroot/bin/xray/$n" "$outroot/bin/$n"
-    fi
-  done
-}
-
-download_geo_assets() {
-  local outroot="$1"
-  local bin_dir="$outroot/bin"
-  local srss_dir="$bin_dir/srss"
-  local f=""
-
-  mkdir -p "$bin_dir" "$srss_dir"
-
-  echo "[+] Download Xray Geo to ${bin_dir}"
-  curl -fsSL -o "$bin_dir/geosite.dat" "https://github.com/Loyalsoldier/V2ray-rules-dat/releases/latest/download/geosite.dat"
-  curl -fsSL -o "$bin_dir/geoip.dat" "https://github.com/Loyalsoldier/V2ray-rules-dat/releases/latest/download/geoip.dat"
-  curl -fsSL -o "$bin_dir/geoip-only-cn-private.dat" "https://raw.githubusercontent.com/Loyalsoldier/geoip/release/geoip-only-cn-private.dat"
-  curl -fsSL -o "$bin_dir/Country.mmdb" "https://raw.githubusercontent.com/Loyalsoldier/geoip/release/Country.mmdb"
-
-  echo "[+] Download sing-box rule DB & rule-sets"
-  curl -fsSL -o "$bin_dir/geoip.metadb" "https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geoip.metadb"
-
-  for f in geoip-private.srs geoip-cn.srs geoip-facebook.srs geoip-fastly.srs geoip-google.srs geoip-netflix.srs geoip-telegram.srs geoip-twitter.srs; do
-    curl -fsSL -o "$srss_dir/$f" "https://raw.githubusercontent.com/2dust/sing-box-rules/refs/heads/rule-set-geoip/$f"
-  done
-
-  for f in geosite-cn.srs geosite-gfw.srs geosite-google.srs geosite-greatfire.srs geosite-geolocation-cn.srs geosite-category-ads-all.srs geosite-private.srs; do
-    curl -fsSL -o "$srss_dir/$f" "https://raw.githubusercontent.com/2dust/sing-box-rules/refs/heads/rule-set-geosite/$f"
-  done
-
-  unify_geo_layout "$outroot"
-}
-
-populate_assets_zip_mode() {
-  local outroot="$1"
-  local rid="$2"
-  local url=""
-  local tmp=""
-  local nested_dir=""
-
-  url="$(bundle_url_for_rid "$rid")" || { echo "[!] Bundle unsupported RID: $rid"; return 1; }
-
-  echo "[+] Try easyE bundle archive: $url"
-
-  tmp="$(mktemp -d)"
-  curl -fL "$url" -o "$tmp/easye.zip" || { echo "[!] Bundle download failed"; rm -rf "$tmp"; return 1; }
-  unzip -q "$tmp/easye.zip" -d "$tmp" || { echo "[!] Bundle unzip failed"; rm -rf "$tmp"; return 1; }
-
-  if [[ -d "$tmp/bin" ]]; then
-    mkdir -p "$outroot/bin"
-    rsync -a "$tmp/bin/" "$outroot/bin/"
-  else
-    rsync -a "$tmp/" "$outroot/"
-  fi
-
-  rm -f "$outroot/easye.zip" 2>/dev/null || true
-  find "$outroot" -type d -name "mihomo" -prune -exec rm -rf {} + 2>/dev/null || true
-
-  nested_dir="$(find "$outroot" -maxdepth 1 -type d -name 'v2rayN-linux-*' | head -n1 || true)"
-  if [[ -n "$nested_dir" && -d "$nested_dir/bin" ]]; then
-    mkdir -p "$outroot/bin"
-    rsync -a "$nested_dir/bin/" "$outroot/bin/"
-    rm -rf "$nested_dir"
-  fi
-
-  unify_geo_layout "$outroot"
-  rm -rf "$tmp"
-
-  download_easytier "$outroot/bin/easytier" "$rid" || { echo "[!] easytier-core download failed"; return 1; }
-
-  echo "[+] Bundle extracted to $outroot"
-}
-
-populate_assets_netcore_mode() {
-  local outroot="$1"
-  local rid="$2"
-
-  mkdir -p "$outroot/bin/xray" "$outroot/bin/sing_box"
-
-  if [[ "$WITH_CORE" == "xray" || "$WITH_CORE" == "both" ]]; then
-    download_xray "$outroot/bin/xray" "$rid" || echo "[!] xray download failed (skipped)"
-  fi
-
-  if [[ "$WITH_CORE" == "sing-box" || "$WITH_CORE" == "both" ]]; then
-    download_singbox "$outroot/bin/sing_box" "$rid" || echo "[!] sing-box download failed (skipped)"
-  fi
-
-  download_geo_assets "$outroot" || echo "[!] Geo rules download failed (skipped)"
-  download_easytier "$outroot/bin/easytier" "$rid" || { echo "[!] easytier-core download failed"; return 1; }
-}
-
 stage_runtime_assets() {
   local outroot="$1"
   local rid="$2"
 
-  mkdir -p "$outroot/bin/xray" "$outroot/bin/sing_box"
-
-  if [[ "$FORCE_NETCORE" -eq 0 ]]; then
-    if populate_assets_zip_mode "$outroot" "$rid"; then
-      echo "[*] Using easyE bundle archive."
-    else
-      echo "[*] Bundle failed, fallback to separate core + rules."
-      populate_assets_netcore_mode "$outroot" "$rid"
-    fi
-  else
-    echo "[*] --netcore specified: use separate core + rules."
-    populate_assets_netcore_mode "$outroot" "$rid"
-  fi
+  mkdir -p "$outroot/bin/easytier"
+  download_easytier "$outroot/bin/easytier" "$rid" || { echo "[!] easytier-core download failed"; return 1; }
 }
 
 describe_target() {

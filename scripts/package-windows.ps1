@@ -7,8 +7,6 @@ param(
     [string]$Version,
     [string]$WixVersion = '7.0.1',
     [string]$Output = 'dist',
-    [string]$XrayRef,
-    [string]$SingBoxRef,
     [string]$EasyTierRef = 'v2.7.2-dmp.1'
 )
 
@@ -93,7 +91,7 @@ function Download-File([string]$Url, [string]$Destination) {
 }
 
 function Get-OfficialRelease([string]$Repository, [string]$Ref) {
-    if ($Repository -notin @('XTLS/Xray-core', 'SagerNet/sing-box', 'QEStudio/EasyTier')) {
+    if ($Repository -notin @('QEStudio/EasyTier')) {
         throw "Unsupported upstream core repository: $Repository"
     }
     $headers = @{ 'User-Agent' = 'easyE-source-packager'; 'Accept' = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
@@ -152,25 +150,6 @@ function Download-OfficialCore([object]$Release, [string]$Repository, [string]$A
         Copy-Item -LiteralPath $license[0].FullName -Destination (Join-Path $Destination 'LICENSE.txt') -Force
     }
     Write-Host ("Downloaded official {0} {1}: {2}; verified PE 0x{3:X4}" -f $Repository, $Release.tag_name, $AssetName, $Machine)
-}
-
-function Download-RuleAssets([string]$Target) {
-    $srss = Join-Path $Target 'srss'
-    New-Item -ItemType Directory -Force -Path $Target, $srss | Out-Null
-    $rules = [ordered]@{
-        'geosite.dat' = 'https://github.com/Loyalsoldier/V2ray-rules-dat/releases/latest/download/geosite.dat'
-        'geoip.dat' = 'https://github.com/Loyalsoldier/V2ray-rules-dat/releases/latest/download/geoip.dat'
-        'geoip-only-cn-private.dat' = 'https://raw.githubusercontent.com/Loyalsoldier/geoip/release/geoip-only-cn-private.dat'
-        'Country.mmdb' = 'https://raw.githubusercontent.com/Loyalsoldier/geoip/release/Country.mmdb'
-        'geoip.metadb' = 'https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geoip.metadb'
-    }
-    foreach ($fileName in $rules.Keys) { Download-File $rules[$fileName] (Join-Path $Target $fileName) }
-    foreach ($f in @('geoip-private.srs','geoip-cn.srs','geoip-facebook.srs','geoip-fastly.srs','geoip-google.srs','geoip-netflix.srs','geoip-telegram.srs','geoip-twitter.srs')) {
-        Download-File "https://raw.githubusercontent.com/2dust/sing-box-rules/refs/heads/rule-set-geoip/$f" (Join-Path $srss $f)
-    }
-    foreach ($f in @('geosite-cn.srs','geosite-gfw.srs','geosite-google.srs','geosite-greatfire.srs','geosite-geolocation-cn.srs','geosite-category-ads-all.srs','geosite-private.srs')) {
-        Download-File "https://raw.githubusercontent.com/2dust/sing-box-rules/refs/heads/rule-set-geosite/$f" (Join-Path $srss $f)
-    }
 }
 
 function New-Logo([string]$Source, [string]$Dest) {
@@ -503,19 +482,13 @@ foreach ($mapping in $localeMappings.GetEnumerator()) {
 }
 $localePayloadXml = $localizedPayloads -join "`n"
 
-
-
 $script:Stage = 'Resolving official core releases'
-$xrayRelease = Get-OfficialRelease 'XTLS/Xray-core' $XrayRef
-$singRelease = Get-OfficialRelease 'SagerNet/sing-box' $SingBoxRef
 $easytierRelease = Get-OfficialRelease 'QEStudio/EasyTier' $EasyTierRef
-$singVersion = ([string]$singRelease.tag_name) -replace '^v', ''
 $easytierVersion = ([string]$easytierRelease.tag_name) -replace '^v', ''
-Write-Host "Official core releases: Xray $($xrayRelease.tag_name); sing-box $($singRelease.tag_name); easytier $($easytierRelease.tag_name)"
+Write-Host "Official core release: easytier $($easytierRelease.tag_name)"
 
 $themePath = Join-Path $work 'easyE-theme.xml'
 [System.IO.File]::WriteAllText($themePath, $themeTemplate, [System.Text.UTF8Encoding]::new($false))
-
 
 $originalLocation = Get-Location
 try {
@@ -523,30 +496,14 @@ try {
     foreach ($arch in $arches) {
         $map = $archMap[$arch]
         $binSource = Join-Path $work "core-$arch"
-        $script:Stage = "Downloading $arch native Xray-core, sing-box and easytier-core from upstream GitHub Releases"
+        $script:Stage = "Downloading $arch native easytier-core from the QEStudio/EasyTier GitHub Release"
         if (Test-Path -LiteralPath $binSource) { Remove-Item -LiteralPath $binSource -Recurse -Force }
-        $xrayDest = Join-Path $binSource 'xray'
-        $singDest = Join-Path $binSource 'sing_box'
         $easytierDest = Join-Path $binSource 'easytier'
-        New-Item -ItemType Directory -Force -Path $xrayDest, $singDest, $easytierDest | Out-Null
+        New-Item -ItemType Directory -Force -Path $easytierDest | Out-Null
         $coreScratch = Join-Path $work "downloads-$arch"
         if (Test-Path -LiteralPath $coreScratch) { Remove-Item -LiteralPath $coreScratch -Recurse -Force }
-        $xrayAsset = @{ x86='Xray-windows-32.zip'; x64='Xray-windows-64.zip'; arm64='Xray-windows-arm64-v8a.zip' }[$arch]
-        $singSuffix = @{ x86='386'; x64='amd64'; arm64='arm64' }[$arch]
-        $singAsset = "sing-box-$singVersion-windows-$singSuffix.zip"
         $easytierAsset = @{ x86="easytier-windows-i686-v$easytierVersion.zip"; x64="easytier-windows-x86_64-v$easytierVersion.zip"; arm64="easytier-windows-arm64-v$easytierVersion.zip" }[$arch]
-        Download-OfficialCore $xrayRelease 'XTLS/Xray-core' $xrayAsset 'xray.exe' $xrayDest $map.Machine @('wintun.dll') (Join-Path $coreScratch 'xray')
-        Download-OfficialCore $singRelease 'SagerNet/sing-box' $singAsset 'sing-box.exe' $singDest $map.Machine @('libcronet.dll') (Join-Path $coreScratch 'sing-box')
         Download-OfficialCore $easytierRelease 'QEStudio/EasyTier' $easytierAsset 'easytier-core.exe' $easytierDest $map.Machine @('wintun.dll', 'Packet.dll', 'WinDivert.dll', 'WinDivert64.sys', 'WinDivert32.sys') (Join-Path $coreScratch 'easytier')
-        $script:Stage = "Downloading $arch rule databases (non-executable assets)"
-        Download-RuleAssets $binSource
-        $script:Stage = "Downloading $arch UWP loopback helper"
-        # The upstream x64 and ARM64 bundles ship the same AnyCPU helper.
-        $loopbackHelper = Join-Path $binSource 'EnableLoopback.exe'
-        Download-File 'https://raw.githubusercontent.com/2dust/v2rayN-core-bin/5bd497c8c4237ba735465072d63b2f2551accc1e/v2rayN-windows-64/bin/EnableLoopback.exe' $loopbackHelper
-        if ((Get-FileHash -LiteralPath $loopbackHelper -Algorithm SHA256).Hash -ine 'f8ed4cb272e52b7ef2b1c2672dbc6ace9f3ef752a38ce535265cfab891c9cbff') {
-            throw "EnableLoopback.exe SHA256 mismatch: $loopbackHelper"
-        }
         foreach ($flavor in $flavors) {
             $script:Stage = "Publishing $flavor $arch"
             $project = if ($flavor -eq 'wpf') { 'easyE/easyE.Windows/easyE.Windows.csproj' } else { 'easyE/easyE.Desktop/easyE.Desktop.csproj' }
@@ -578,7 +535,7 @@ try {
             $binDest = Join-Path $out 'bin'
             New-Item -ItemType Directory -Force -Path $binDest | Out-Null
             Copy-Item -Path (Join-Path $binSource '*') -Destination $binDest -Recurse -Force
-            foreach ($core in @('xray/xray.exe', 'sing_box/sing-box.exe', 'easytier/easytier-core.exe')) {
+            foreach ($core in @('easytier/easytier-core.exe')) {
                 $corePath = Join-Path $binDest $core
                 if (-not (Test-Path -LiteralPath $corePath)) { throw "Required native core missing: $corePath" }
                 Assert-Machine $corePath $map.Machine
@@ -622,7 +579,7 @@ try {
             $msiText = @'
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
-  <Package Name="{{NAME}}" Manufacturer="2dust" Version="{{VERSION}}" UpgradeCode="{{MSIGUID}}" Scope="perMachine" InstallerVersion="500" Language="1033">
+  <Package Name="{{NAME}}" Manufacturer="QEStudio" Version="{{VERSION}}" UpgradeCode="{{MSIGUID}}" Scope="perMachine" InstallerVersion="500" Language="1033">
     <MediaTemplate EmbedCab="yes" />
     <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of easyE is installed." />
     <util:CloseApplication Id="CloseEasyE" Target="easyE.exe" CloseMessage="yes" PromptToContinue="yes" Description="Save your changes and close easyE before continuing." Timeout="20" RebootPrompt="yes" />
@@ -706,7 +663,7 @@ try {
             $bundleText = @'
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
-  <Bundle Name="{{NAME}}" Manufacturer="2dust" Version="{{VERSION}}" UpgradeCode="{{BUNDLEGUID}}" IconSourceFile="{{ICON}}">
+  <Bundle Name="{{NAME}}" Manufacturer="QEStudio" Version="{{VERSION}}" UpgradeCode="{{BUNDLEGUID}}" IconSourceFile="{{ICON}}">
     <Variable Name="InstallFolder" Type="formatted" Value="[{{BURN_PROGRAMFILES}}]{{DIRNAME}}" />
     <Variable Name="CreateDesktopShortcut" Type="numeric" Value="1" />
     <Variable Name="CreateStartMenuShortcut" Type="numeric" Value="1" />

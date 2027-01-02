@@ -6,13 +6,9 @@ Arch="$1"
 OutputPath="$2"
 Version="$3"
 
-FileName="v2rayN-${Arch}.zip"
-wget -nv -O "$FileName" "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/$FileName"
 ExtractDir="$(mktemp -d)"
 trap 'rm -rf "$ExtractDir"' EXIT
-7z x "$FileName" "-o$ExtractDir"
 mkdir -p "$OutputPath"
-cp -rf "$ExtractDir/v2rayN-${Arch}/"* "$OutputPath"
 
 # easytier-core is not part of the upstream core bundle, fetch it from our
 # modified fork (QEStudio/EasyTier).

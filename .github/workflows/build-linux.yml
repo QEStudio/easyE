@@ -64,7 +64,14 @@ jobs:
       with: { submodules: 'recursive', fetch-depth: '0' }
     - name: Ensure script permissions
       run: chmod 755 scripts/package-debian.sh
+    - name: Resolve easytier version
+      id: easytier
+      env: { GH_TOKEN: "${{ github.token }}" }
+      run: |
+        ver="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/QEStudio/EasyTier/releases/latest | jq -re '.tag_name' | sed 's/^v//')"
+        echo "ver=$ver" >> "$GITHUB_OUTPUT"
     - name: Package DEB (Debian-family)
+      env: { EASYTIER_VER: "${{ steps.easytier.outputs.ver }}" }
       run: ./scripts/package-debian.sh "${RELEASE_TAG}" --arch all
     - name: Collect DEBs into workspace
       run: |
@@ -125,7 +132,14 @@ jobs:
       with: { submodules: 'recursive', fetch-depth: '0' }
     - name: Ensure script permissions
       run: chmod 755 scripts/package-rhel.sh
+    - name: Resolve easytier version
+      id: easytier
+      env: { GH_TOKEN: "${{ github.token }}" }
+      run: |
+        ver="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/QEStudio/EasyTier/releases/latest | jq -re '.tag_name' | sed 's/^v//')"
+        echo "ver=$ver" >> "$GITHUB_OUTPUT"
     - name: Package RPM (RHEL-family)
+      env: { EASYTIER_VER: "${{ steps.easytier.outputs.ver }}" }
       run: ./scripts/package-rhel.sh "${RELEASE_TAG}" --arch all
     - name: Collect RPMs into workspace
       run: |

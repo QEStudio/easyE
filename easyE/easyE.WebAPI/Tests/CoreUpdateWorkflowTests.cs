@@ -299,7 +299,7 @@ public class CoreUpdateWorkflowTests
     public async Task CoreUpdatePreReleaseChoicesMatchDesktopCoreInfoSemantics()
     {
         var manager = CoreInfoManager.Instance;
-        await manager.GetCheckPreRelease(ECoreType.Xray, true).Should().BeTrue();
+        await manager.GetCheckPreRelease(ECoreType.easytier, true).Should().BeTrue();
         await manager.GetCheckPreRelease(ECoreType.easyE, true).Should().BeTrue();
         await manager.GetCheckPreRelease(ECoreType.mihomo, true).Should().BeFalse();
         await manager.GetCheckPreRelease(ECoreType.sing_box, true).Should().BeFalse();

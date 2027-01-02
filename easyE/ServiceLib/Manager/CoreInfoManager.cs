@@ -66,13 +66,7 @@ public sealed partial class CoreInfoManager
                 lst.Add(ECoreType.easyE);
             }
 
-            if (!(Utils.IsWindows() && Environment.OSVersion.Version.Major < 10))
-            {
-                lst.Add(ECoreType.Xray);
-                lst.Add(ECoreType.mihomo);
-                lst.Add(ECoreType.sing_box);
-                lst.Add(ECoreType.easytier);
-            }
+            lst.Add(ECoreType.easytier);
         }
 
         return lst;
@@ -163,9 +157,6 @@ public sealed partial class CoreInfoManager
         {
             ECoreType.easyE => !Utils.IsPackagedInstall()
                 && (!Utils.IsLinux() || !string.IsNullOrEmpty(GetCoreInfo(type)?.GetLinuxDownloadUrl(RuntimeInformation.ProcessArchitecture))),
-            ECoreType.Xray => true,
-            ECoreType.mihomo => true,
-            ECoreType.sing_box => true,
             ECoreType.easytier => true,
             _ => false,
         };
@@ -175,8 +166,7 @@ public sealed partial class CoreInfoManager
     {
         return type switch
         {
-            ECoreType.easyE => preRelease,
-            ECoreType.Xray => preRelease,
+            ECoreType.easyE or ECoreType.easytier => preRelease,
             _ => false,
         };
     }

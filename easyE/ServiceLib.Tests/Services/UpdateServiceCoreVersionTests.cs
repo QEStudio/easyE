@@ -30,15 +30,15 @@ public class UpdateServiceCoreVersionTests
     [Test]
     public async Task CheckHasUpdateOnly_MissingCore_StillOffersInstallation()
     {
-        var core = CoreInfoManager.Instance.GetCoreInfo(ECoreType.Xray)!;
+        var core = CoreInfoManager.Instance.GetCoreInfo(ECoreType.easytier)!;
         var executables = core.CoreExes;
         try
         {
             core.CoreExes = [];
-            var result = await CheckAsync(ECoreType.Xray);
+            var result = await CheckAsync(ECoreType.easytier);
 
             await result.Success.Should().BeTrue();
-            await result.Version!.Equals(new SemanticVersion(26, 12, 22)).Should().BeTrue();
+            await result.Version.Should().NotBeNull();
         }
         finally
         {

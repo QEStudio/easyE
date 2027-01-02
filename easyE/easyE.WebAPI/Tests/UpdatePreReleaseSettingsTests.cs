@@ -58,17 +58,17 @@ public class UpdatePreReleaseSettingsTests
     public async Task WebPreReleaseIsIndependentOfDesktopAndCoreTargets()
     {
         using var fixture = new RuntimeFixture();
-        fixture.Config.CheckUpdateItem.CheckPreReleaseCoreTypes = ["easyE", "Xray", "easye.web"];
+        fixture.Config.CheckUpdateItem.CheckPreReleaseCoreTypes = ["easyE", "easytier", "easye.web"];
 
         await fixture.Runtime.GetUpdatePreRelease(WebTarget).Should().BeFalse();
-        await fixture.Runtime.GetUpdatePreRelease("Xray").Should().BeTrue();
+        await fixture.Runtime.GetUpdatePreRelease("easytier").Should().BeTrue();
         var settings = fixture.Runtime.GetCoreUpdateSettings();
         await settings.PreRelease.Should().BeFalse();
-        await settings.CheckPreReleaseCoreTypes.SequenceEqual(["Xray"]).Should().BeTrue();
+        await settings.CheckPreReleaseCoreTypes.SequenceEqual(["easytier"]).Should().BeTrue();
 
         fixture.Config.CheckUpdateItem.CheckPreReleaseCoreTypes = [WebTarget];
         await fixture.Runtime.GetUpdatePreRelease(WebTarget).Should().BeTrue();
-        await fixture.Runtime.GetUpdatePreRelease("Xray").Should().BeFalse();
+        await fixture.Runtime.GetUpdatePreRelease("easytier").Should().BeFalse();
     }
 
     [Test]
@@ -77,10 +77,10 @@ public class UpdatePreReleaseSettingsTests
     public async Task PerTargetSettingsSaveAddsOrRemovesWebAndPreservesHiddenPreferences(bool enableWeb)
     {
         using var fixture = new RuntimeFixture();
-        fixture.Config.CheckUpdateItem.SelectedCoreTypes = ["easyE", "Xray", WebTarget];
-        fixture.Config.CheckUpdateItem.CheckPreReleaseCoreTypes = ["easyE", "OtherPlatform", "Xray", WebTarget];
+        fixture.Config.CheckUpdateItem.SelectedCoreTypes = ["easyE", "easytier", WebTarget];
+        fixture.Config.CheckUpdateItem.CheckPreReleaseCoreTypes = ["easyE", "OtherPlatform", "easytier", WebTarget];
         var input = new CoreUpdateSettingsInput(
-            ["Xray"], PreRelease: !enableWeb, UseProxy: false,
+            ["easytier"], PreRelease: !enableWeb, UseProxy: false,
             CheckPreReleaseCoreTypes: enableWeb ? [WebTarget, WebTarget] : []);
 
         var result = await fixture.Runtime.SaveCoreUpdateSettingsAsync(input);
@@ -88,7 +88,7 @@ public class UpdatePreReleaseSettingsTests
         await result.Success.Should().BeTrue();
         var saved = fixture.Config.CheckUpdateItem;
         await saved.CheckPreReleaseCoreTypes.Contains(WebTarget).Should().BeEqualTo(enableWeb);
-        await saved.CheckPreReleaseCoreTypes.Contains("Xray").Should().BeFalse();
+        await saved.CheckPreReleaseCoreTypes.Contains("easytier").Should().BeFalse();
         await saved.CheckPreReleaseCoreTypes.Contains("easyE").Should().BeTrue();
         await saved.CheckPreReleaseCoreTypes.Contains("OtherPlatform").Should().BeTrue();
         await saved.CheckPreReleaseCoreTypes.Count(name => name == WebTarget).Should().BeEqualTo(enableWeb ? 1 : 0);
@@ -110,7 +110,7 @@ public class UpdatePreReleaseSettingsTests
     public async Task LegacySettingsPayloadStillSavesSupportedTargetsIncludingWeb(bool preRelease)
     {
         using var fixture = new RuntimeFixture();
-        fixture.Config.CheckUpdateItem.CheckPreReleaseCoreTypes = ["easyE", "Xray", WebTarget];
+        fixture.Config.CheckUpdateItem.CheckPreReleaseCoreTypes = ["easyE", "easytier", WebTarget];
         var json = JsonSerializer.Serialize(new
         {
             selectedCoreTypes = Array.Empty<string>(),
@@ -124,7 +124,7 @@ public class UpdatePreReleaseSettingsTests
 
         await result.Success.Should().BeTrue();
         await fixture.Runtime.GetUpdatePreRelease(WebTarget).Should().BeEqualTo(preRelease);
-        await fixture.Runtime.GetUpdatePreRelease("Xray").Should().BeEqualTo(preRelease);
+        await fixture.Runtime.GetUpdatePreRelease("easytier").Should().BeEqualTo(preRelease);
         await fixture.Runtime.GetUpdatePreRelease("mihomo").Should().BeFalse();
         await fixture.Runtime.GetUpdatePreRelease("sing_box").Should().BeFalse();
         await fixture.Config.CheckUpdateItem.CheckPreReleaseCoreTypes.Contains("easyE").Should().BeTrue();

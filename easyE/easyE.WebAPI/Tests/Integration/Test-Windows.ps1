@@ -352,20 +352,18 @@ function Invoke-RestoreScenario([bool]$CoreWasRunning) {
         $token = Get-WebApiSessionToken -Client $client -Url $url -Key $key
 
         if ($CoreWasRunning) {
-            $profile = @{
-                configType = 'vless'
-                remarks = 'Windows backup restore smoke'
-                address = '127.0.0.1'
-                port = 65535
-                password = [Guid]::NewGuid().ToString()
-                network = 'tcp'
-                streamSecurity = ''
-            }
-            $saved = Invoke-WebApiJson -Client $client -Url $url -Path '/api/profiles' -Method 'POST' -Token $token -Body $profile
-            if (-not $saved.Json.success -or -not $saved.Json.data.profileId) {
+            $secret = [Guid]::NewGuid().ToString()
+            $link = "easytier://$secret@127.0.0.1:11010?name=easylan&address=10.144.144.2%2F24&hostname=restore-smoke#Windows%20backup%20restore%20smoke"
+            $saved = Invoke-WebApiJson -Client $client -Url $url -Path '/api/profiles/import' -Method 'POST' -Token $token -Body @{ content = $link }
+            if (-not $saved.Json.success) {
                 throw "Could not create the Windows Core restore smoke profile: $($saved.Raw)"
             }
-            $profileId = [string]$saved.Json.data.profileId
+            $profiles = Invoke-WebApiJson -Client $client -Url $url -Path '/api/profiles' -Token $token
+            $created = $profiles.Json.data | Where-Object { $_.remarks -eq 'Windows backup restore smoke' } | Select-Object -First 1
+            if (-not $created -or -not $created.indexId) {
+                throw "Could not find the Windows Core restore smoke profile: $($profiles.Raw)"
+            }
+            $profileId = [string]$created.indexId
             $selected = Invoke-WebApiJson -Client $client -Url $url -Path "/api/profiles/$profileId/select" -Method 'POST' -Token $token
             if (-not $selected.Json.success) { throw "Could not start the Windows restore smoke Core: $($selected.Raw)" }
         }

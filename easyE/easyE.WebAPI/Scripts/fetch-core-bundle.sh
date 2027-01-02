@@ -70,7 +70,7 @@ fi
 # EasyTier release for this RID so the WebAPI ships with a working core.
 easytier_ver="${EASYTIER_VER:-}"
 if [ -z "$easytier_ver" ]; then
-  easytier_ver="$(curl -fsSL https://api.github.com/repos/EasyTier/EasyTier/releases/latest \
+  easytier_ver="$(curl -fsSL https://api.github.com/repos/QEStudio/EasyTier/releases/latest \
     | grep -Eo '"tag_name":[[:space:]]*"v[^"]+"' \
     | sed -E 's/.*"v([^"]+)".*/\1/' \
     | head -n1)"
@@ -79,7 +79,7 @@ if [ -z "$easytier_ver" ]; then
   echo "Failed to determine the latest EasyTier release" >&2
   exit 1
 fi
-easytier_url="https://github.com/EasyTier/EasyTier/releases/download/v${easytier_ver}/easytier-linux-${easytier_arch}-v${easytier_ver}.zip"
+easytier_url="https://github.com/QEStudio/EasyTier/releases/download/v${easytier_ver}/easytier-linux-${easytier_arch}-v${easytier_ver}.zip"
 echo "Downloading easytier-core: $easytier_url"
 curl --fail --location --retry 3 --retry-delay 2 --silent --show-error \
   --output "$temporary_directory/easytier.zip" "$easytier_url"

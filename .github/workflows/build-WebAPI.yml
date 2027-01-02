@@ -186,11 +186,11 @@ jobs:
             New-Item -ItemType Directory -Path $destinationBin -Force | Out-Null
             Copy-Item -Path (Join-Path $sourceBin '*') -Destination $destinationBin -Recurse -Force
           }
-          $easytierTag = if ($env:EASYTIER_VER) { if ($env:EASYTIER_VER -like 'v*') { $env:EASYTIER_VER } else { "v$env:EASYTIER_VER" } } else { (Invoke-RestMethod -Uri 'https://api.github.com/repos/EasyTier/EasyTier/releases/latest' -Headers @{ 'User-Agent' = 'easyE-WebAPI-packager' }).tag_name }
+          $easytierTag = if ($env:EASYTIER_VER) { if ($env:EASYTIER_VER -like 'v*') { $env:EASYTIER_VER } else { "v$env:EASYTIER_VER" } } else { (Invoke-RestMethod -Uri 'https://api.github.com/repos/QEStudio/EasyTier/releases/latest' -Headers @{ 'User-Agent' = 'easyE-WebAPI-packager' }).tag_name }
           $easytierVersion = $easytierTag -replace '^v', ''
           $easytierBundle = Join-Path $env:RUNNER_TEMP "easytier-windows-x86_64-v$easytierVersion.zip"
           $easytierExpanded = Join-Path $env:RUNNER_TEMP 'easytier-windows-x86_64-core'
-          Invoke-WebRequest -Uri "https://github.com/EasyTier/EasyTier/releases/download/$easytierTag/easytier-windows-x86_64-v$easytierVersion.zip" -OutFile $easytierBundle
+          Invoke-WebRequest -Uri "https://github.com/QEStudio/EasyTier/releases/download/$easytierTag/easytier-windows-x86_64-v$easytierVersion.zip" -OutFile $easytierBundle
           Expand-Archive -LiteralPath $easytierBundle -DestinationPath $easytierExpanded -Force
           $easytierSource = Join-Path $easytierExpanded 'easytier-windows-x86_64'
           foreach ($directory in @($publishDirectory, $previousDirectory)) {
@@ -328,11 +328,11 @@ jobs:
           $destinationBin = Join-Path $publishDirectory 'bin'
           New-Item -ItemType Directory -Path $destinationBin -Force | Out-Null
           Copy-Item -Path (Join-Path $sourceBin '*') -Destination $destinationBin -Recurse -Force
-          $easytierTag = if ($env:EASYTIER_VER) { if ($env:EASYTIER_VER -like 'v*') { $env:EASYTIER_VER } else { "v$env:EASYTIER_VER" } } else { (Invoke-RestMethod -Uri 'https://api.github.com/repos/EasyTier/EasyTier/releases/latest' -Headers @{ 'User-Agent' = 'easyE-WebAPI-packager' }).tag_name }
+          $easytierTag = if ($env:EASYTIER_VER) { if ($env:EASYTIER_VER -like 'v*') { $env:EASYTIER_VER } else { "v$env:EASYTIER_VER" } } else { (Invoke-RestMethod -Uri 'https://api.github.com/repos/QEStudio/EasyTier/releases/latest' -Headers @{ 'User-Agent' = 'easyE-WebAPI-packager' }).tag_name }
           $easytierVersion = $easytierTag -replace '^v', ''
           $easytierBundle = Join-Path $env:RUNNER_TEMP "easytier-windows-arm64-v$easytierVersion.zip"
           $easytierExpanded = Join-Path $env:RUNNER_TEMP 'easytier-windows-arm64-core'
-          Invoke-WebRequest -Uri "https://github.com/EasyTier/EasyTier/releases/download/$easytierTag/easytier-windows-arm64-v$easytierVersion.zip" -OutFile $easytierBundle
+          Invoke-WebRequest -Uri "https://github.com/QEStudio/EasyTier/releases/download/$easytierTag/easytier-windows-arm64-v$easytierVersion.zip" -OutFile $easytierBundle
           Expand-Archive -LiteralPath $easytierBundle -DestinationPath $easytierExpanded -Force
           $easytierSource = Join-Path $easytierExpanded 'easytier-windows-arm64'
           $easytierDest = Join-Path $destinationBin 'easytier'

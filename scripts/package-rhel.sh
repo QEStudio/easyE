@@ -365,10 +365,10 @@ easytier_url_for_rid() {
   local ver="$2"
 
   case "$rid" in
-    linux-x64)         echo "https://github.com/EasyTier/EasyTier/releases/download/v${ver}/easytier-linux-x86_64-v${ver}.zip" ;;
-    linux-arm64)       echo "https://github.com/EasyTier/EasyTier/releases/download/v${ver}/easytier-linux-aarch64-v${ver}.zip" ;;
-    linux-riscv64)     echo "https://github.com/EasyTier/EasyTier/releases/download/v${ver}/easytier-linux-riscv64-v${ver}.zip" ;;
-    linux-loongarch64) echo "https://github.com/EasyTier/EasyTier/releases/download/v${ver}/easytier-linux-loongarch64-v${ver}.zip" ;;
+    linux-x64)         echo "https://github.com/QEStudio/EasyTier/releases/download/v${ver}/easytier-linux-x86_64-v${ver}.zip" ;;
+    linux-arm64)       echo "https://github.com/QEStudio/EasyTier/releases/download/v${ver}/easytier-linux-aarch64-v${ver}.zip" ;;
+    linux-riscv64)     echo "https://github.com/QEStudio/EasyTier/releases/download/v${ver}/easytier-linux-riscv64-v${ver}.zip" ;;
+    linux-loongarch64) echo "https://github.com/QEStudio/EasyTier/releases/download/v${ver}/easytier-linux-loongarch64-v${ver}.zip" ;;
     *)                 return 1 ;;
   esac
 }
@@ -384,7 +384,7 @@ download_easytier() {
   mkdir -p "$outdir"
 
   if [[ -z "$ver" ]]; then
-    ver="$(curl -fsSL https://api.github.com/repos/EasyTier/EasyTier/releases/latest \
+    ver="$(curl -fsSL https://api.github.com/repos/QEStudio/EasyTier/releases/latest \
       | grep -Eo '"tag_name":\s*"v[^"]+"' \
       | sed -E 's/.*"v([^"]+)".*/\1/' \
       | head -n1)" || true

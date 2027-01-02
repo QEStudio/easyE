@@ -242,11 +242,23 @@ public class UpdateService(DownloadService downloadService, Config config, Func<
                 case ECoreType.Xray:
                 case ECoreType.v2fly_v5:
                 case ECoreType.mihomo:
-                case ECoreType.easytier:
                     {
                         curVersion = await CoreInfoManager.Instance.RefreshCoreVersion(type, cancellationToken, throwOnError: checkOnly);
                         message = string.Format(ResUI.IsLatestCore, type, curVersion.ToStandardVersionString("v"));
                         url = string.Format(coreUrl, version);
+                        break;
+                    }
+
+                case ECoreType.easytier:
+                    {
+                        curVersion = await CoreInfoManager.Instance.RefreshCoreVersion(type, cancellationToken, throwOnError: checkOnly);
+                        // Fork releases are tagged like v2.7.2-dmp.1 while the binary
+                        // reports 2.7.2-<git-hash>-<date>; compare X.Y.Z only so the
+                        // prerelease suffixes don't make the same release look newer forever.
+                        version = new SemanticVersion(version.ToString().Split('-')[0]);
+                        curVersion = new SemanticVersion(curVersion.ToString().Split('-')[0]);
+                        message = string.Format(ResUI.IsLatestCore, type, curVersion.ToStandardVersionString("v"));
+                        url = string.Format(coreUrl, result.Version);
                         break;
                     }
 

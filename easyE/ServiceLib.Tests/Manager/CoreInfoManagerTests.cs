@@ -28,7 +28,7 @@ public class CoreInfoManagerTests
         var core = manager.GetCoreInfo(ECoreType.easytier)!;
 
         await manager.IsCheckUpdateSupported(ECoreType.easytier).Should().BeTrue();
-        await core.Url.Should().BeEqualTo("https://github.com/EasyTier/EasyTier/releases");
+        await core.Url.Should().BeEqualTo("https://github.com/QEStudio/EasyTier/releases");
     }
 
     [Test]

@@ -93,7 +93,7 @@ function Download-File([string]$Url, [string]$Destination) {
 }
 
 function Get-OfficialRelease([string]$Repository, [string]$Ref) {
-    if ($Repository -notin @('XTLS/Xray-core', 'SagerNet/sing-box', 'EasyTier/EasyTier')) {
+    if ($Repository -notin @('XTLS/Xray-core', 'SagerNet/sing-box', 'QEStudio/EasyTier')) {
         throw "Unsupported upstream core repository: $Repository"
     }
     $headers = @{ 'User-Agent' = 'easyE-source-packager'; 'Accept' = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
@@ -508,7 +508,7 @@ $localePayloadXml = $localizedPayloads -join "`n"
 $script:Stage = 'Resolving official core releases'
 $xrayRelease = Get-OfficialRelease 'XTLS/Xray-core' $XrayRef
 $singRelease = Get-OfficialRelease 'SagerNet/sing-box' $SingBoxRef
-$easytierRelease = Get-OfficialRelease 'EasyTier/EasyTier' $EasyTierRef
+$easytierRelease = Get-OfficialRelease 'QEStudio/EasyTier' $EasyTierRef
 $singVersion = ([string]$singRelease.tag_name) -replace '^v', ''
 $easytierVersion = ([string]$easytierRelease.tag_name) -replace '^v', ''
 Write-Host "Official core releases: Xray $($xrayRelease.tag_name); sing-box $($singRelease.tag_name); easytier $($easytierRelease.tag_name)"
@@ -537,7 +537,7 @@ try {
         $easytierAsset = @{ x86="easytier-windows-i686-v$easytierVersion.zip"; x64="easytier-windows-x86_64-v$easytierVersion.zip"; arm64="easytier-windows-arm64-v$easytierVersion.zip" }[$arch]
         Download-OfficialCore $xrayRelease 'XTLS/Xray-core' $xrayAsset 'xray.exe' $xrayDest $map.Machine @('wintun.dll') (Join-Path $coreScratch 'xray')
         Download-OfficialCore $singRelease 'SagerNet/sing-box' $singAsset 'sing-box.exe' $singDest $map.Machine @('libcronet.dll') (Join-Path $coreScratch 'sing-box')
-        Download-OfficialCore $easytierRelease 'EasyTier/EasyTier' $easytierAsset 'easytier-core.exe' $easytierDest $map.Machine @('wintun.dll', 'Packet.dll', 'WinDivert.dll', 'WinDivert64.sys', 'WinDivert32.sys') (Join-Path $coreScratch 'easytier')
+        Download-OfficialCore $easytierRelease 'QEStudio/EasyTier' $easytierAsset 'easytier-core.exe' $easytierDest $map.Machine @('wintun.dll', 'Packet.dll', 'WinDivert.dll', 'WinDivert64.sys', 'WinDivert32.sys') (Join-Path $coreScratch 'easytier')
         $script:Stage = "Downloading $arch rule databases (non-executable assets)"
         Download-RuleAssets $binSource
         $script:Stage = "Downloading $arch UWP loopback helper"

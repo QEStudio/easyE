@@ -15,8 +15,7 @@ mkdir -p "$OutputPath"
 cp -rf "$ExtractDir/v2rayN-${Arch}/"* "$OutputPath"
 
 # easytier-core is not part of the upstream core bundle, fetch it from our
-# modified fork (QEStudio/EasyTier), falling back to upstream EasyTier for
-# assets the fork does not publish yet (currently macos-aarch64).
+# modified fork (QEStudio/EasyTier).
 case "$Arch" in
   *arm64) EasytierArch="aarch64" ;;
   *)      EasytierArch="x86_64" ;;
@@ -25,10 +24,7 @@ EasytierVer="${EASYTIER_VER:-}"
 if [[ -z "$EasytierVer" ]]; then
   EasytierVer="$(curl -fsSL https://api.github.com/repos/QEStudio/EasyTier/releases/latest | grep -Eo '"tag_name":\s*"v[^"]+"' | sed -E 's/.*"v([^"]+)".*/\1/' | head -n1)"
 fi
-if ! wget -nv -O "$ExtractDir/easytier.zip" "https://github.com/QEStudio/EasyTier/releases/download/v${EasytierVer}/easytier-macos-${EasytierArch}-v${EasytierVer}.zip"; then
-  EtVerUpstream="$(printf '%s' "$EasytierVer" | sed -E 's/-dmp\.[0-9]+$//')"
-  wget -nv -O "$ExtractDir/easytier.zip" "https://github.com/EasyTier/EasyTier/releases/download/v${EtVerUpstream}/easytier-macos-${EasytierArch}-v${EtVerUpstream}.zip"
-fi
+wget -nv -O "$ExtractDir/easytier.zip" "https://github.com/QEStudio/EasyTier/releases/download/v${EasytierVer}/easytier-macos-${EasytierArch}-v${EasytierVer}.zip"
 7z x "$ExtractDir/easytier.zip" "-o$ExtractDir/easytier"
 mkdir -p "$OutputPath/bin/easytier"
 install -m 755 "$ExtractDir/easytier/easytier-macos-${EasytierArch}/easytier-core" "$OutputPath/bin/easytier/easytier-core"

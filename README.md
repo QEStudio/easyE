@@ -24,8 +24,7 @@ Releases ship with the `easytier-core` binary from our modified EasyTier
 fork ([QEStudio/EasyTier](https://github.com/QEStudio/EasyTier)) for your
 platform under `bin/easytier/` (on Windows including `wintun.dll` and the
 WinDivert files TUN needs), and the GUI can update that core from the
-fork's releases too. (macOS-ARM64 is not published by the fork yet, so
-that one asset still comes from upstream EasyTier.) If you use a custom easytier-core build, just replace the
+fork's releases too. If you use a custom easytier-core build, just replace the
 file in `bin/easytier/`.
 
 TUN mode needs administrator/root rights, the same as with other cores:
